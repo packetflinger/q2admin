@@ -103,6 +103,7 @@
 #define CFL_INVITE      BIT(3)
 #define CFL_FIND        BIT(4)
 #define CFL_WHOIS       BIT(5)
+#define CFL_SIGNALS     BIT(6)       // 64
 #define CFL_DEBUG       BIT(11)      // 1024
 #define CFL(f)          ((cloud.flags & CFL_##f) != 0)
 
@@ -271,8 +272,18 @@ typedef enum {
     CMD_MAP,                         // map changed
     CMD_PING,
     CMD_AUTH,
-    CMD_KEYACK                       // switched to the key from SCMD_KEY
+    CMD_KEYACK,                      // switched to the key from SCMD_KEY
+    CMD_SIGNAL                       // a player's signals changed, see cloudSignal()
 } cloud_client_cmd_t;
+
+/**
+ * What happened in a CMD_SIGNAL.
+ */
+typedef enum {
+    CLOUD_SIGNAL_RAISED,             // a signal started matching, or its score changed
+    CLOUD_SIGNAL_CLEARED,            // a signal stopped matching
+    CLOUD_SIGNAL_REMOVED             // the player's score reached the threshold, they're being removed
+} cloud_signal_event_t;
 
 /**
  * Server to client commands
@@ -348,6 +359,7 @@ void        cloudPlayerUpdate(uint8_t cl, const char *ui);
 void        cloudInvite(uint8_t cl, const char *text);
 void        cloudWhois(uint8_t cl, const char *name);
 void        cloudMap(const char *mapname);
+void        cloudSignal(uint8_t cl, uint8_t event, uint32_t signal, const char *name, int32_t points, int32_t score);
 void        cloudConnect(void);
 void        cloudDisconnect(void);
 void        cloudCheckConnection(void);

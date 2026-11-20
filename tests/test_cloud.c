@@ -126,6 +126,54 @@ static void test_send_frames(void) {
     disconnect_pair();
 }
 
+/**
+ * CMD_SIGNAL's layout is shared with the backend's ParseSignal(), so pin
+ * it down byte for byte.
+ */
+static void test_signal_message(void) {
+    byte got[256];
+    byte *p;
+    size_t n;
+    proxyinfo_t *cl;
+
+    connect_pair(CLOUD_STATE_TRUSTED);
+    cloud.flags = CFL_SIGNALS;
+    cl = stub_add_client(2, "alpha", NULL, 0);
+    net_parseIP(&cl->address, "192.0.2.7:27901");
+
+    SECTION("a raised signal");
+    cloudSignal(2, CLOUD_SIGNAL_RAISED, SIGNAL_CHATFLOOD, "chatflood", 15, 35);
+    cloudSendMessages();
+    n = backend_recv(got, sizeof(got));
+    p = got + 4;
+    CHECK_INT(n, 4 + 1 + 1 + 1 + 4 + 10 + 4 + 4 + 4 + 6 + 10);
+    CHECK_INT(p[0], CMD_SIGNAL);
+    CHECK_INT(p[1], 2);
+    CHECK_INT(p[2], CLOUD_SIGNAL_RAISED);
+    CHECK_INT(p[3] | (p[4] << 8) | (p[5] << 16) | (p[6] << 24), SIGNAL_CHATFLOOD);
+    CHECK(memcmp(p + 7, "chatflood", 10) == 0);
+    CHECK_INT(p[17] | (p[18] << 8), 15);
+    CHECK_INT(p[21] | (p[22] << 8), 35);
+    CHECK_INT(p[25] | (p[26] << 8), signal_score_threshold);
+    CHECK(memcmp(p + 29, "alpha", 6) == 0);
+    CHECK(memcmp(p + 35, "192.0.2.7", 10) == 0);
+
+    SECTION("negative points survive the trip");
+    cloudSignal(2, CLOUD_SIGNAL_RAISED, SIGNAL_MANUAL, "admin-adjustment", -20, 0);
+    cloudSendMessages();
+    n = backend_recv(got, sizeof(got));
+    p = got + 4 + 7 + 17;
+    CHECK_INT((int32_t) (p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32_t) p[3] << 24)), -20);
+
+    SECTION("nothing is sent without the signals flag");
+    cloud.flags = CFL_CHAT;
+    cloudSignal(2, CLOUD_SIGNAL_CLEARED, SIGNAL_CHATFLOOD, "chatflood", 0, 20);
+    cloudSendMessages();
+    CHECK_INT(backend_recv(got, sizeof(got)), 0);
+
+    disconnect_pair();
+}
+
 static void test_receive_frames(void) {
     byte pong[1] = { SCMD_PONG };
     byte frame[64];
@@ -438,6 +486,7 @@ int main(void) {
     alarm(30);
 
     test_send_frames();
+    test_signal_message();
     test_receive_frames();
     test_gcm_vectors();
     test_encrypted_frames();

@@ -2304,6 +2304,58 @@ void cloudMap(const char *mapname) {
     cloudWriteString("%s", mapname);
 }
 
+/**
+ * Tells the backend a player's signals changed (CMD_SIGNAL), so it can keep
+ * a history of them. Only sent when the signals flag (CFL_SIGNALS) is set in
+ * cloud_flags. The message is:
+ *
+ *     byte    the player's slot number
+ *     byte    what happened, a cloud_signal_event_t
+ *     long    the signal's bit (SIGNAL_* in g_signal.h), 0 for a removal
+ *     string  the signal's name, or for a removal every signal that counted
+ *             (as signalListString() shows them)
+ *     long    what the signal adds to the score now, 0 once cleared
+ *     long    the player's score afterwards
+ *     long    the score that removes a player (signal_score_threshold),
+ *             0 if score-based removal is off
+ *     string  the player's name
+ *     string  the player's IP address
+ *
+ * The name and IP are included because signals can be raised before the
+ * backend hears about the player (cloudPlayerConnect() waits for their
+ * client version).
+ *
+ * cl:     slot number of the player.
+ * event:  what happened, a cloud_signal_event_t.
+ * signal: the signal's bit, 0 for CLOUD_SIGNAL_REMOVED.
+ * name:   the signal's name, or the list of signals for a removal.
+ * points: what the signal adds to the score now.
+ * score:  the player's score afterwards.
+ *
+ * Returns nothing. Does nothing unless the connection is trusted.
+ *
+ * Called from raiseSignal(), clearSignal() and evaluateSignalScore()
+ * (g_signal.c).
+ */
+void cloudSignal(uint8_t cl, uint8_t event, uint32_t signal, const char *name, int32_t points, int32_t score) {
+    if (cloud.state < CLOUD_STATE_TRUSTED) {
+        return;
+    }
+    if ((cloud.flags & CFL_SIGNALS) == 0) {
+        return;
+    }
+    cloudWriteByte(CMD_SIGNAL);
+    cloudWriteByte(cl);
+    cloudWriteByte(event);
+    cloudWriteLong(signal);
+    cloudWriteString("%s", name ? name : "");
+    cloudWriteLong((uint32_t) points);
+    cloudWriteLong((uint32_t) score);
+    cloudWriteLong((uint32_t) signal_score_threshold);
+    cloudWriteString("%s", NAME(cl));
+    cloudWriteString("%s", HASIP(cl) ? IP(cl) : "");
+}
+
 
 /**
  * Prints a message from the backend to one player (SCMD_SAYCLIENT), for

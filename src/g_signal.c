@@ -53,6 +53,8 @@ static signal_def_t signalDefs[] = {
     { SIGNAL_MVD_IMPOSTER,         1000000,  "mvd-imposter" },
 };
 
+static void cloudSignalChange(int client, uint8_t event, unsigned int signal);
+
 /**
  * Marks a signal as currently matching for a client. Does not by itself remove
  * the client, callers that care about crossing the removal threshold should
@@ -77,6 +79,7 @@ void raiseSignal(int client, unsigned int signal) {
     }
     proxyinfo[client].signalMask |= signal;
     logEvent(LT_SIGNALRAISED, client, proxyinfo[client].ent, NULL, signal, 0.0, false);
+    cloudSignalChange(client, CLOUD_SIGNAL_RAISED, signal);
     evaluateSignalScore(client);
 }
 
@@ -84,11 +87,57 @@ void raiseSignal(int client, unsigned int signal) {
  * Marks a signal as no longer matching for a client.
  */
 void clearSignal(int client, unsigned int signal) {
+    bool wasSet;
+
     if (!VALIDCLIENT(client)) {
         return;
     }
+    wasSet = (proxyinfo[client].signalMask & signal) != 0;
     proxyinfo[client].signalMask &= ~signal;
     logEvent(LT_SIGNALCLEARED, client, proxyinfo[client].ent, NULL, signal, 0.0, false);
+    // Some detectors clear on every usercmd, so only tell the backend when
+    // something actually stopped matching.
+    if (wasSet) {
+        cloudSignalChange(client, CLOUD_SIGNAL_CLEARED, signal);
+    }
+}
+
+/**
+ * What one signal adds to a client's score while it's set: its weight, its
+ * weight times a running count, or a per-client amount (see
+ * SIGNAL_SCORE_VARIES).
+ */
+static int signalPoints(int client, const signal_def_t *d) {
+    proxyinfo_t *cl = &proxyinfo[client];
+
+    switch (d->bit) {
+    case SIGNAL_IMPULSE:
+        return d->weight * cl->impulsesgenerated;
+    case SIGNAL_BAN_ADJUSTMENT:
+        return cl->ban_signal_score;
+    case SIGNAL_MANUAL:
+        return cl->manual_signal_score;
+    case SIGNAL_AIMBOT_JITTER:
+        return d->weight * cl->aim_assist.jitter;
+    case SIGNAL_SNAP_FIRE:
+        return d->weight * cl->aimsnap.snapcount;
+    default:
+        return d->weight;
+    }
+}
+
+/**
+ * Tells Cloud Admin that signal was raised or cleared for client, with what
+ * it adds to their score now and their score afterwards.
+ */
+static void cloudSignalChange(int client, uint8_t event, unsigned int signal) {
+    signal_def_t *d = findSignalDefFromID(signal);
+    int points = 0;
+
+    if (d && event == CLOUD_SIGNAL_RAISED) {
+        points = signalPoints(client, d);
+    }
+    cloudSignal(client, event, signal, d ? d->name : "unknown", points, signalScore(client));
 }
 
 /**
@@ -97,29 +146,15 @@ void clearSignal(int client, unsigned int signal) {
 int signalScore(int client) {
     int score = 0;
     unsigned int mask;
-    proxyinfo_t *cl;
 
     if (!VALIDCLIENT(client)) {
         return 0;
     }
 
-    cl = &proxyinfo[client];
-    mask = cl->signalMask;
+    mask = proxyinfo[client].signalMask;
     for (unsigned int i = 0; i < lengthof(signalDefs); i++) {
         if (mask & signalDefs[i].bit) {
-            if (signalDefs[i].bit == SIGNAL_IMPULSE) {
-                score += (signalDefs[i].weight * cl->impulsesgenerated);
-            } else if (signalDefs[i].bit == SIGNAL_BAN_ADJUSTMENT) {
-                score += cl->ban_signal_score;
-            } else if (signalDefs[i].bit == SIGNAL_MANUAL) {
-                score += cl->manual_signal_score;
-            } else if (signalDefs[i].bit == SIGNAL_AIMBOT_JITTER) {
-                score += (signalDefs[i].weight * cl->aim_assist.jitter);
-            }else if (signalDefs[i].bit == SIGNAL_SNAP_FIRE) {
-                score += (signalDefs[i].weight * cl->aimsnap.snapcount);
-            } else {
-                score += signalDefs[i].weight;
-            }
+            score += signalPoints(client, &signalDefs[i]);
         }
     }
     return score;
@@ -198,6 +233,7 @@ void evaluateSignalScore(int client) {
         proxyinfo[client].clientcommand |= CCMD_KICKED;
         gi.cprintf(proxyinfo[client].ent, PRINT_HIGH, "You exceeded the server's signal threshold (%d/%d)\n", score, signal_score_threshold);
         logEvent(LT_INTERNALWARN, client, proxyinfo[client].ent, "signal score reached the removal threshold", 0, 0.0, true);
+        cloudSignal(client, CLOUD_SIGNAL_REMOVED, 0, signalListString(client), 0, score);
         addCmdQueue(client, QCMD_DISCONNECT, 1, 0,
             va("%s tripped the signal threshold (score %d/%d): %s", NAME(client), score, signal_score_threshold, signalListString(client))
         );

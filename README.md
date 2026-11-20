@@ -1086,7 +1086,7 @@ quoted text; **triple** is `"<count> <seconds> <silence>"` (or
 | `cloud_dns` | string | `64` | Address preference: `64` = IPv6 then IPv4, `46` = IPv4 then IPv6, `4` or `6` = only that family. When the name resolves to both families, a failed connection attempt retries against the other one, so a blocked or unrouted IPv6 path recovers on its own. Not settable in-game. |
 | `cloud_enabled` | bool | no | Connect to a Cloud Admin server. |
 | `cloud_encryption` | bool | yes | Encrypt Cloud Admin traffic. |
-| `cloud_flags` | number | 4095 | Bitmask of Cloud Admin features: 1 = frags, 2 = chat, 4 = teleport, 8 = invite, 16 = find, 32 = whois, 1024 = debug. Not settable in-game. |
+| `cloud_flags` | number | 4095 | Bitmask of Cloud Admin features: 1 = frags, 2 = chat, 4 = teleport, 8 = invite, 16 = find, 32 = whois, 64 = signals, 1024 = debug. Not settable in-game. |
 | `cloud_port` | number | 9988 | Cloud Admin server TCP port. |
 | `cloud_privatekey` | string | `private.pem` | This server's private key. |
 | `cloud_publickey` | string | `public.pem` | This server's public key, which is given to the Cloud Admin server. |
