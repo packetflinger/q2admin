@@ -851,7 +851,10 @@ void SpawnEntities(char *mapname, char *entities, char *spawnpoint) {
             proxyinfo[i].floodinfo.chatFloodProtect = false;
             proxyinfo[i].stuffFile = 0;
             q2a_memset(&proxyinfo[i].msec, 0, sizeof(player_msec_t));
-            q2a_memset(&proxyinfo[i].userinfo, 0, sizeof(userinfo_t));
+            // userinfo is kept: inuse is 0 not only for empty slots but for
+            // a player still answering the startup check that ClientBegin()
+            // starts, and the engine doesn't send userinfo again on a map
+            // change. ClientConnect() replaces it for the slot's next player.
         } else {
             proxyinfo[i].clientcommand &= (LEVELCHANGE_KEEP);
         }
