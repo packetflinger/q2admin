@@ -1198,7 +1198,7 @@ quoted text; **triple** is `"<count> <seconds> <silence>"` (or
 | `userinfochange_count` | number | 40 | Userinfo changes allowed within `userinfochange_time` before kicking. |
 | `userinfochange_time` | number | 60 | Length in seconds of the userinfo flood window. |
 | `versionbanning_enable` | bool | yes | Enable client-version ban rules. |
-| `vote_enable` | bool | yes | Enable voting. |
+| `vote_enable` | bool | no | Enable voting. |
 | `voteclientmaxvotes` | number | 0 | Votes one player may propose within `voteclientmaxvotetimeout`. 0 means unlimited. |
 | `voteclientmaxvotetimeout` | number | 0 | Window in seconds for `voteclientmaxvotes`. 0 means the whole map. |
 | `votecountnovotes` | bool | yes | `yes`: votes pass on yes ÷ all players. `no`: players who didn't vote are left out of the total. |
