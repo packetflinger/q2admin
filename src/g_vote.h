@@ -22,7 +22,7 @@
 #define VOTEDELCMD      "[sv] !votedel votenum\n"
 #define VOTE_MAXCMDS    1024
 
-#define DEFAULTVOTECOMMAND  "vote"
+#define DEFAULTVOTECOMMAND  "qvote" // don't collide with forward mod
 
 #define VOTE_SW  0
 #define VOTE_EX  1

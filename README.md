@@ -777,9 +777,9 @@ Players then use `lrcon refpass map q2dm1`. From the console: `lrcon`,
 including mods that have no voting of their own (Rocket Arena 2, for
 example).
 
-**How it works.** A player proposes a vote with the vote command (`vote` by
+**How it works.** A player proposes a vote with the vote command (`qvote` by
 default, set with `clientvotecommand`), and everyone else answers
-`vote yes` or `vote no`. The proposed command must match a rule in
+`qvote yes` or `qvote no`. The proposed command must match a rule in
 `q2a_vote.cfg`. If enough players vote yes within `clientvotetimeout`
 seconds, the command runs. Players are reminded about the open vote every
 `clientremindtimeout` seconds.
@@ -793,7 +793,7 @@ SW:fraglimit
 ```
 ; q2admin.cfg
 vote_enable "yes"
-clientvotecommand "vote"
+clientvotecommand "qvote"
 votepasspercent "50"
 voteminclients "2"
 votecountnovotes "yes"
