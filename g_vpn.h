@@ -6,6 +6,7 @@
 #pragma once
 
 #define VPNAPIHOST  "vpnapi.io"
+#define VPNDETECTIONHOST  "api.vpndetection.io"
 
 // states of VPN check
 typedef enum {
@@ -26,7 +27,8 @@ typedef struct {
 
 extern bool vpn_kick;
 extern bool vpn_enable;
-extern char vpn_api_key[33];
+extern char vpn_api_key[256];
+extern char vpn_provider[256];
 extern char vpn_host[50];
 
 void FinishVPNLookup(download_t *download, int code, byte *buff, int len);

@@ -267,6 +267,7 @@ Option | Type | Default | What it does
 `vpn_api_key` | string | "" | The API key for the VPN lookup service
 `vpn_enable` | bool | no | Enable VPN checking (requires `http_enable`)
 `vpn_kick` | bool | yes | Kick all players connecting from a VPN
+`vpn_provider` | string | "vpnapi" | The VPN lookup service: `vpnapi` or `vpndetection` ([vpndetection.io](https://vpndetection.io), which also answers without a key)
 `whois_active` | number | 0 | Whether to enable whois tracking
 `zbc_enable` | bool | yes | Check clients for aim-assist (includes zbots and ratbots)
 `zbc_jittermax` | number | 4 | The max number of aim-assist violations detected per `zbc_jittertime` before taking action. The smaller the number the more likely you are to see false-positives.

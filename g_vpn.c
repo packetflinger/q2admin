@@ -7,15 +7,21 @@
  * to find out if it's from a VPN provider. If so, q2admin
  * can be configured to kick this player or just identity them.
  *
- * Current provider is https://vpnapi.io. There is a free
+ * The default provider is https://vpnapi.io. There is a free
  * account option that allows for up to 1000 queries per day.
  * You'll need to register on that site and add the API key
  * to your config.
+ *
+ * Set vpn_provider to "vpndetection" to use https://vpndetection.io
+ * instead, which answers without a key too; vpn_api_key then takes
+ * its free key.
  */
 
 #include "g_local.h"
 
 char vpn_host[50] = VPNAPIHOST;
+
+static void FinishVPNDetectionLookup(int i, const json_t *root);
 
 /**
  * Initiates a lookup for the VPN status of a player edict using CURL. This is
@@ -38,7 +44,13 @@ void LookupVPNStatus(edict_t *ent) {
     }
 
     addr = net_addressToString(&pi->address, false, false, false);
-    request = va("/api/%s?key=%s", addr, vpn_api_key);
+    if (Q_stricmp(vpn_provider, "vpndetection") == 0) {
+        Q_strncpy(vpn_host, VPNDETECTIONHOST, sizeof(vpn_host)-1);
+        request = vpn_api_key[0] ? va("/%s?apikey=%s", addr, vpn_api_key) : va("/%s", addr);
+    } else {
+        Q_strncpy(vpn_host, VPNAPIHOST, sizeof(vpn_host)-1);
+        request = va("/api/%s?key=%s", addr, vpn_api_key);
+    }
     proxyinfo[i].vpn.state = VPN_CHECKING;
     proxyinfo[i].dl.initiator = ent;
     proxyinfo[i].dl.onFinish = FinishVPNLookup;
@@ -52,7 +64,7 @@ void LookupVPNStatus(edict_t *ent) {
  */
 void FinishVPNLookup(download_t *download, int code, byte *buff, int len) {
     vpn_t *v;
-    json_t mem[32];
+    json_t mem[128];
     const json_t *root, *security, *net;
     int i = getEntOffset(download->initiator) - 1;
 
@@ -62,6 +74,10 @@ void FinishVPNLookup(download_t *download, int code, byte *buff, int len) {
         if (!root) {
             gi.dprintf("json parsing error\n");
             return;
+        }
+
+        if (Q_stricmp(vpn_provider, "vpndetection") == 0) {
+            FinishVPNDetectionLookup(i, root);
         }
 
         security = json_getProperty(root, "security");
@@ -102,6 +118,42 @@ void FinishVPNLookup(download_t *download, int code, byte *buff, int len) {
            }
         }
         gi.cprintf(NULL, PRINT_HIGH, "%s %s %s%s\n", NAME(i), net_addressToString(&proxyinfo[i].network, false, false, true), proxyinfo[i].auton_sys_num, (isVPN(i) ? " (VPN)" : ""));
+    }
+}
+
+/**
+ * Reads a vpndetection.io answer: its flags are top-level booleans, and an
+ * answer can leave one out (the proxy flags need a key), which reads as false.
+ */
+static bool VPNDetectionFlag(const json_t *root, const char *name) {
+    const json_t *flag = json_getProperty(root, name);
+    return flag && json_getType(flag) == JSON_BOOLEAN && json_getBoolean(flag);
+}
+
+static void FinishVPNDetectionLookup(int i, const json_t *root) {
+    vpn_t *v = &proxyinfo[i].vpn;
+    const json_t *asn;
+    const char *prefix, *number;
+
+    v->is_vpn = VPNDetectionFlag(root, "is_vpn");
+    v->is_tor = VPNDetectionFlag(root, "is_tor");
+    v->is_relay = VPNDetectionFlag(root, "is_relay");
+    v->is_proxy = VPNDetectionFlag(root, "is_resproxy") || VPNDetectionFlag(root, "is_dcproxy")
+        || VPNDetectionFlag(root, "is_pubproxy");
+    if (v->is_vpn || v->is_proxy || v->is_tor || v->is_relay) {
+        v->state = VPN_POSITIVE;
+    }
+
+    asn = json_getProperty(root, "asn");
+    if (asn) {
+        prefix = json_getPropertyValue(asn, "prefix");
+        number = json_getPropertyValue(asn, "asn");
+        if (prefix) {
+            proxyinfo[i].network = net_parseIPAddressMask(prefix);
+        }
+        if (number) {
+            q2a_strncpy(proxyinfo[i].auton_sys_num, number, sizeof(proxyinfo[i].auton_sys_num)-1);
+        }
     }
 }
 

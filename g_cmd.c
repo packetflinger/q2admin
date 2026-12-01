@@ -1409,6 +1409,12 @@ q2acmd_t q2aCommands[] = {
         &vpn_kick
     },
     {
+        "vpn_provider",
+        CMDCTX_CFGFILE | CMDCTX_CLIENTCONSOLE | CMDCTX_SERVERCONSOLE,
+        CMDTYPE_STRING,
+        &vpn_provider
+    },
+    {
         "whois_active",
         CMDCTX_CFGFILE, // Only allocates memory at InitGame: can only be read from config
         CMDTYPE_NUMBER,
