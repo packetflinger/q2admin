@@ -37,6 +37,23 @@
 void addCmdQueue(int client, byte command, float delay, unsigned long data, char *str) {
     char tmptext[128];
 
+    // Bounded before the store rather than after it. The safety check at the
+    // bottom only flags the client and hands "kick" to the engine's command
+    // buffer, which runs later, and nothing stops more commands arriving in
+    // the meantime - so the five slots between ALLOWED_MAXCMDS_SAFETY and
+    // ALLOWED_MAXCMDS are slack, not a guarantee. cmdQueue[ALLOWED_MAXCMDS]
+    // begins exactly on maxCmds, so a single write past the end sets the
+    // count to the command byte and the queue wraps back over the client's
+    // own state: clientcommand, teststr, charindex, then logfilenum, which
+    // indexes logFiles[] with no bound of its own.
+    //
+    // Dropping the command is safe here: the queue only gets this deep after
+    // the check below has already set CCMD_KICKED and asked the engine to
+    // kick, so the client is on their way out either way.
+    if (proxyinfo[client].maxCmds >= ALLOWED_MAXCMDS) {
+        return;
+    }
+
     proxyinfo[client].cmdQueue[proxyinfo[client].maxCmds].command = command;
     proxyinfo[client].cmdQueue[proxyinfo[client].maxCmds].timeout = ltime + delay;
     proxyinfo[client].cmdQueue[proxyinfo[client].maxCmds].data = data;
