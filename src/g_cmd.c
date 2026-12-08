@@ -2156,7 +2156,11 @@ void AddCommandString_internal(char *text) {
         return;
     }
 
-    if (gamemaptomap) {
+    // The rewrite below sizes its copy from the length of text while writing
+    // into buffer, so a command that doesn't fit would run past the end of
+    // it. Nothing the mod sends is anywhere near 64KB, but the copy has no
+    // bound of its own, so the conversion is skipped rather than trusted.
+    if (gamemaptomap && q2a_strlen(text) < sizeof(buffer)) {
         // check for gamemap in string.
         q2a_strncpy(buffer, text, sizeof(buffer)-1);
         upperCase(buffer);
