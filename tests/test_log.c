@@ -27,8 +27,8 @@ static char line[4096];
 static const char *expand(const char *fmt, char *message, int number,
                           float ret_time) {
     memset(line, 0, sizeof(line));
-    convertToLogLine(line, (char *)fmt, 1, stub_ent(1), message, number,
-                     ret_time);
+    convertToLogLine(line, sizeof(line), (char *)fmt, 1, stub_ent(1), message,
+                     number, ret_time);
     return line;
 }
 
@@ -38,7 +38,8 @@ static const char *expand(const char *fmt, char *message, int number,
 static const char *expand_noent(const char *fmt, char *message, int number,
                                 float ret_time) {
     memset(line, 0, sizeof(line));
-    convertToLogLine(line, (char *)fmt, 0, NULL, message, number, ret_time);
+    convertToLogLine(line, sizeof(line), (char *)fmt, 0, NULL, message, number,
+                     ret_time);
     return line;
 }
 
