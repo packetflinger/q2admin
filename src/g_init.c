@@ -849,6 +849,14 @@ void SpawnEntities(char *mapname, char *entities, char *spawnpoint) {
             proxyinfo[i].admin = 0;
             proxyinfo[i].clientcommand = 0;
             proxyinfo[i].floodinfo.chatFloodProtect = false;
+            // Closed, not just dropped: inuse is 0 for a player still
+            // answering the startup check as well as for an empty slot, and
+            // that player can have a "!stuff FILE" read in progress. Only
+            // ClientDisconnect() closed it, so a map change in that window
+            // leaked the FILE for the life of the server.
+            if (proxyinfo[i].stuffFile) {
+                fclose(proxyinfo[i].stuffFile);
+            }
             proxyinfo[i].stuffFile = 0;
             q2a_memset(&proxyinfo[i].msec, 0, sizeof(player_msec_t));
             // userinfo is kept: inuse is 0 not only for empty slots but for
