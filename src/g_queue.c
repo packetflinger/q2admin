@@ -32,7 +32,12 @@
  *             run, not how long it takes for the result.
  *   data -    A long usually an array index for something.
  *   str -     A string relevant to the operations. For example when kicking
- *             a client, this would be the message displayed regarding the kick
+ *             a client, this would be the message displayed regarding the
+ *             kick. Copied into the entry, not kept as a pointer: commands
+ *             are processed a frame or more later, and callers pass va()
+ *             results (8 rotating static buffers), the shared global
+ *             `buffer`, and ban messages that readBanLists() can free in
+ *             the meantime. May be NULL, which stores an empty string.
  */
 void addCmdQueue(int client, byte command, float delay, unsigned long data, char *str) {
     char tmptext[128];
@@ -57,11 +62,13 @@ void addCmdQueue(int client, byte command, float delay, unsigned long data, char
     proxyinfo[client].cmdQueue[proxyinfo[client].maxCmds].command = command;
     proxyinfo[client].cmdQueue[proxyinfo[client].maxCmds].timeout = ltime + delay;
     proxyinfo[client].cmdQueue[proxyinfo[client].maxCmds].data = data;
-    proxyinfo[client].cmdQueue[proxyinfo[client].maxCmds].str = str;
+    Q_strlcpy(proxyinfo[client].cmdQueue[proxyinfo[client].maxCmds].str,
+            str ? str : "", MAX_QCMD_STR);
     proxyinfo[client].maxCmds++;
 
     if (command == QCMD_DISCONNECT) {
-        gi.cprintf(NULL, PRINT_HIGH, "%s is being disconnected: %s.\n", NAME(client), str);
+        gi.cprintf(NULL, PRINT_HIGH, "%s is being disconnected: %s.\n", NAME(client),
+                proxyinfo[client].cmdQueue[proxyinfo[client].maxCmds - 1].str);
     }
 
     if (proxyinfo[client].maxCmds >= ALLOWED_MAXCMDS_SAFETY) {
@@ -75,8 +82,12 @@ void addCmdQueue(int client, byte command, float delay, unsigned long data, char
 /**
  * Pop the next command off the client's queue. If the timeout is still in the
  * future, skip it.
+ *
+ * str/size: where to copy the entry's message, or NULL to ignore it. Copied
+ *           out rather than pointed at, because the entry is removed and the
+ *           ones behind it shift down over it before this returns.
  */
-bool getCommandFromQueue(int client, byte *command, unsigned long *data, char **str) {
+bool getCommandFromQueue(int client, byte *command, unsigned long *data, char *str, size_t size) {
     unsigned int i;
 
     for (i = 0; i < proxyinfo[client].maxCmds; i++) {
@@ -84,8 +95,8 @@ bool getCommandFromQueue(int client, byte *command, unsigned long *data, char **
             *command = proxyinfo[client].cmdQueue[i].command;
             *data = proxyinfo[client].cmdQueue[i].data;
 
-            if (str) {
-                *str = proxyinfo[client].cmdQueue[i].str;
+            if (str && size) {
+                Q_strlcpy(str, proxyinfo[client].cmdQueue[i].str, size);
             }
 
             // remove command

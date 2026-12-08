@@ -17,14 +17,18 @@
 
 #pragma once
 
+// Room for the longest message anything actually queues; a kick reason
+// longer than this is truncated rather than kept whole.
+#define MAX_QCMD_STR    256
+
 typedef struct {
     byte command;
     float timeout;      // more of a "delay", time to wait before processing
     unsigned long data;
-    char *str;
+    char str[MAX_QCMD_STR];     // a copy, not the caller's pointer - see addCmdQueue()
 } cmd_queue_t;
 
 void addCmdQueue(int client, byte command, float timeout, unsigned long data, char *str);
-bool getCommandFromQueue(int client, byte *command, unsigned long *data, char **str);
+bool getCommandFromQueue(int client, byte *command, unsigned long *data, char *str, size_t size);
 void removeClientCommand(int client, byte command);
 void removeClientCommands(int client);

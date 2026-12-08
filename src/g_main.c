@@ -178,7 +178,7 @@ void G_RunFrame(void) {
     edict_t *ent;
     byte command;
     unsigned long data;
-    char *str;
+    char str[MAX_QCMD_STR];
     char checkConnectProxy[RANDOM_STRING_LENGTH + 1];
     char ReconnectString[RANDOM_STRING_LENGTH + 1];
     char rndConnectString[RANDOM_STRING_LENGTH + 1];
@@ -239,7 +239,7 @@ void G_RunFrame(void) {
             timerAction(client, ent);
         }
 
-        if (getCommandFromQueue(client, &command, &data, &str)) {
+        if (getCommandFromQueue(client, &command, &data, str, sizeof(str))) {
             if (!proxyinfo[client].inuse) {
                 if (command == QCMD_STARTUP) {
                     addCmdQueue(client, QCMD_STARTUPTEST, 2, 0, 0);
