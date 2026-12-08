@@ -88,9 +88,23 @@ bool readBanFile(char *bfname) {
 }
 
 /**
- * Remove all player and chat bans, freeing any memory
+ * Remove all player and chat bans, freeing any memory.
+ *
+ * Every entry goes, so every slot pointing at one has to let go first. A
+ * player who matched a rule with a MAX clause holds that entry in
+ * proxyinfo[].baninfo until their next connect, and neither the map change
+ * reset nor ClientDisconnect() clears it - so without this, checkIfBanned()
+ * decrements numberofconnects through a pointer into freed heap, and the
+ * crash lands later in whatever the engine's allocator touches next. The
+ * two paths that drop a single entry already do the same sweep.
  */
 void freeBanLists(void) {
+    if (proxyinfo && maxclients) {
+        for (int clienti = 0; clienti < (int) maxclients->value; clienti++) {
+            proxyinfo[clienti].baninfo = NULL;
+        }
+    }
+
     while (banhead) {
         baninfo_t *freeentry = banhead;
         banhead = banhead->next;
