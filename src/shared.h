@@ -48,6 +48,31 @@
 #define BIT(n)  (1U << (n))
 typedef unsigned char byte;
 
+/**
+ * A boolean in a struct the engine fills in or reads.
+ *
+ * The Quake 2 game API is a binary ABI shared with mods nobody can
+ * recompile, so these fields are frozen at the width they had in 1997:
+ * qboolean is an enum, which is 4 bytes. q2pro's own header keeps the type
+ * for exactly this reason, commented "ABI compat only, don't use".
+ *
+ * stdbool's bool is 1 byte, so using it here silently shifts every field
+ * after it and shrinks the struct. That is not a warning or a link error -
+ * it reads as a different field at runtime. trace_t spent seven months
+ * declared with bool and handed back the engine's `contents` whenever
+ * anything asked for `tr.ent`, which crashed the server mid-match once the
+ * snapfire detector started calling gi.trace().
+ *
+ * So: qboolean for anything the engine touches, bool for q2admin's own
+ * data. The _Static_asserts beside each of these structs are what stops it
+ * happening again. Spelled qfalse/qtrue rather than false/true, which are
+ * keywords from C23 on.
+ */
+typedef enum {
+    qfalse,
+    qtrue
+} qboolean;
+
 #ifndef min
   #define min(x,y) ((x) < (y)) ? (x) : (y)
 #endif
@@ -311,8 +336,8 @@ typedef struct csurface_s {
 
 // a trace is returned when a box is swept through the world
 typedef struct {
-    bool allsolid;          // if true, plane is not valid
-    bool startsolid;        // if true, the initial point was in a solid area
+    qboolean allsolid;      // if true, plane is not valid
+    qboolean startsolid;    // if true, the initial point was in a solid area
     float fraction;         // time completed, 1.0 = didn't hit anything
     vec3_t endpos;          // final position
     cplane_t plane;         // surface normal at impact
@@ -320,6 +345,19 @@ typedef struct {
     int contents;           // contents on other side of surface hit
     struct edict_s *ent;    // not set by CM_*() functions
 } trace_t;
+
+// gi.trace() returns one of these by value into a slot q2admin sizes from
+// its own declaration, so a disagreement here both misreads every field
+// past the booleans and lets the engine write past the end of that slot.
+// Widths and the offsets before the first pointer are checked, since those
+// hold on 32-bit as well; the rest move legitimately with pointer size.
+_Static_assert(sizeof(((trace_t *) 0)->allsolid) == 4,
+        "trace_t.allsolid must be engine-width, see qboolean");
+_Static_assert(sizeof(((trace_t *) 0)->startsolid) == 4,
+        "trace_t.startsolid must be engine-width, see qboolean");
+_Static_assert(q_offsetof(trace_t, fraction) == 8, "trace_t layout has drifted from the game ABI");
+_Static_assert(q_offsetof(trace_t, endpos) == 12, "trace_t layout has drifted from the game ABI");
+_Static_assert(q_offsetof(trace_t, plane) == 24, "trace_t layout has drifted from the game ABI");
 
 // pmove_state_t is the information necessary for client side movement
 // prediction
