@@ -48,7 +48,7 @@ struct gclient_s {
 struct edict_s {
     entity_state_t s;
     struct gclient_s *client;
-    bool inuse;
+    qboolean inuse;
     int linkcount;
     link_t area;        // linked to a division node or leaf
     int num_clusters;   // if -1, use headnode instead
@@ -65,6 +65,13 @@ struct edict_s {
     // the game dll can add anything it wants after
     // this point in the structure
 };
+
+// Only the prefix above `owner` is the engine's; the mod's own fields
+// follow and q2admin can't see them, which is why edict_size exists. That
+// prefix still has to line up, so the one boolean in it is checked. See
+// qboolean in shared.h.
+_Static_assert(sizeof(((struct edict_s *) 0)->inuse) == 4,
+        "edict_s.inuse must be engine-width, see qboolean");
 
 #endif  // GAME_INCLUDE
 

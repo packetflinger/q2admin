@@ -260,10 +260,15 @@ static inline int Q_charascii(int c) {
       char *string;
       char *latched_string;
       int flags;
-      bool modified; // set each time the cvar is changed
+      qboolean modified; // set each time the cvar is changed
       float value;
       struct cvar_s *next;
   } cvar_t;
+
+  // The engine allocates these and q2admin reads ->value and ->string from
+  // them every frame, so the layout has to agree. See qboolean above.
+  _Static_assert(sizeof(((cvar_t *) 0)->modified) == 4,
+          "cvar_t.modified must be engine-width, see qboolean");
 #endif  // CVAR
 
 // lower bits are stronger, and will eat weaker brushes completely
@@ -407,7 +412,7 @@ typedef struct usercmd_s {
 typedef struct {
     pmove_state_t s;
     usercmd_t cmd;          // in
-    bool snapinitial;       // if s has been changed outside pmove
+    qboolean snapinitial;   // if s has been changed outside pmove
     int numtouch;
     struct edict_s *touchents[MAXTOUCH];
     vec3_t viewangles;      // clamped
@@ -419,6 +424,12 @@ typedef struct {
     trace_t(*trace) (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end);
     int (*pointcontents) (vec3_t point);
 } pmove_t;
+
+// The mod allocates these and q2admin only forwards the pointer (see
+// Pmove_internal), so nothing currently depends on this layout - but the
+// engine does read it, so keep it right for whoever reads a field next.
+_Static_assert(sizeof(((pmove_t *) 0)->snapinitial) == 4,
+        "pmove_t.snapinitial must be engine-width, see qboolean");
 
 #define MAX_STATS       32
 
