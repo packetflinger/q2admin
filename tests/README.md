@@ -50,8 +50,16 @@ CHECK(stub_signals_for(1) & SIGNAL_PROTOCOL_DOWNGRADE);
   a socket pair, with the test playing the backend. It links `g_cloud.o` and
   `g_crypto.o` through its own rule in the Makefile, so other tests don't
   have to. The connecting and handshake code still needs a real backend.
+- **The aim detectors:** `test_aimbot.c` calls `checkForAimbot()` with
+  hand-built `usercmd_t`s, which is all that detector reads. It links
+  `g_client.o` through its own Makefile rule; the globals and the few
+  functions the rest of that file calls out to are stubbed in
+  `stub_engine.c`. `checkForSnapFire()` and `checkForTracking()` are harder,
+  since they need `gi.trace()` to return plausible hits against fake
+  geometry.
 - **Not worth faking:** `ClientThink()` and anything calling `ge_mod->*`.
-  Those need a live engine and a real mod; test them on a server.
+  Those need a live engine and a real mod; test them on a server. Calling
+  the per-usercmd checks directly, as `test_aimbot.c` does, avoids this.
 
 ## Gotcha
 

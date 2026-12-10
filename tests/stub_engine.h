@@ -42,6 +42,12 @@ edict_t *stub_ent(int slot);
 unsigned int stub_signals_for(int slot);
 
 /**
+ * How many times raiseSignal() was called for that client, counting
+ * repeats of a signal that is already set.
+ */
+int stub_raises_for(int slot);
+
+/**
  * What the stubbed signalScore() returns, for the "#x"/"#X" log formats.
  */
 extern int stub_signal_score;

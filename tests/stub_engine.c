@@ -47,9 +47,14 @@ char moddir[256] = "baseq2";
 char buffer2[256];
 
 /**
- * What raiseSignal() was asked to set, per client, for tests to assert on.
+ * What raiseSignal() was asked to set, per client, for tests to assert on,
+ * and how many times it was asked. The count matters for detectors that
+ * re-raise while their condition holds: the real raiseSignal() writes a
+ * SIGNALRAISED log line per call for signals whose score is a running
+ * count, so a test can use this to pin down how chatty one is.
  */
 unsigned int stub_signals[STUB_MAXCLIENTS + 1];
+int stub_raises[STUB_MAXCLIENTS + 1];
 
 /**
  * g_ban.o reads these. The cvars stay zeroed: nothing under test reads a
@@ -72,6 +77,25 @@ char consolelog_pattern[256] = "[q2a] %s\n";
 int signal_score_threshold = 50;
 
 /**
+ * g_client.o reads these. They keep their production defaults where a
+ * default makes the code under test behave as it does on a live server
+ * (frametime is the server's seconds-per-frame; runmode 1 means q2admin is
+ * active), and are otherwise zeroed so the checks that read them stay off.
+ */
+float frametime = 0.1f;
+int runmode = 1;
+bool dllloaded = true;
+int hz = 10;
+msec_limits_t msec;
+int speedbot_check_type;
+bool displayimpulses;
+bool checkvarcmds_enable;
+checkvar_t checkvarList[CHECKVAR_MAX];
+char customServerCmd[256];
+int gl_driver_check;
+bool q2a_command_check;
+
+/**
  * Settable by a test, so "#x" and "#X" have a known value to format.
  */
 int stub_signal_score;
@@ -88,6 +112,17 @@ int stub_signal_score;
 void raiseSignal(int client, unsigned int signal) {
     if (client >= 0 && client < STUB_MAXCLIENTS) {
         stub_signals[client] |= signal;
+        stub_raises[client]++;
+    }
+}
+
+/**
+ * The real one also tells Cloud Admin and re-evaluates the player's score;
+ * a test that needs either of those wants the real g_signal.o.
+ */
+void clearSignal(int client, unsigned int signal) {
+    if (client >= 0 && client < STUB_MAXCLIENTS) {
+        stub_signals[client] &= ~signal;
     }
 }
 
@@ -97,6 +132,22 @@ void raiseSignal(int client, unsigned int signal) {
 void addCmdQueue(int client, byte command, float timeout, unsigned long data,
                  char *str) {
     (void)client; (void)command; (void)timeout; (void)data; (void)str;
+}
+
+void removeClientCommand(int client, byte command) {
+    (void)client; (void)command;
+}
+
+/**
+ * Chat tracking, which nothing under test asserts on yet. Link the real
+ * g_chat.o once something does.
+ */
+void updateChatStats(int client) {
+    (void)client;
+}
+
+void checkForChatBot(int client, edict_t *ent) {
+    (void)client; (void)ent;
 }
 
 // Weak, so test_cloud can link the real one from g_cloud.o instead.
@@ -183,6 +234,7 @@ static void stub_tagfree(void *block) {
 void stub_engine_init(void) {
     memset(stub_clients, 0, sizeof(stub_clients));
     memset(stub_signals, 0, sizeof(stub_signals));
+    memset(stub_raises, 0, sizeof(stub_raises));
     memset(&gi, 0, sizeof(gi));
 
     gi.dprintf = stub_dprintf;
@@ -225,6 +277,7 @@ proxyinfo_t *stub_add_client(int slot, const char *name,
     }
     cl->protocol_major = protocol;
     stub_signals[slot] = 0;
+    stub_raises[slot] = 0;
 
     // Give it an entity too, so code taking an edict_t * can be called.
     cl->ent = stub_ent(slot);
@@ -239,4 +292,8 @@ edict_t *stub_ent(int slot) {
 
 unsigned int stub_signals_for(int slot) {
     return stub_signals[slot];
+}
+
+int stub_raises_for(int slot) {
+    return stub_raises[slot];
 }

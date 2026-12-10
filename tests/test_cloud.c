@@ -31,11 +31,11 @@
 #include <fcntl.h>
 #include <signal.h>
 
-// Defined in g_init.c and g_cmd.c, which the tests don't link.
+// Defined in g_init.c and g_cmd.c, which the tests don't link. frametime
+// and hz used to be here too; they moved to stub_engine.c once a second
+// test needed them.
 cloud_config_t cloud_config;
 cvar_t *configfile_cloud;
-float frametime = 0.1;
-int hz = 10;
 
 bool readCfgFile(char *cfgfilename) {
     (void) cfgfilename;

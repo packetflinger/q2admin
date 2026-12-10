@@ -348,6 +348,12 @@ $(BUILDDIR)/test_%: $(TESTDIR)/test_%.c $(TESTOBJS) $(HEADERS) $(TESTHEADERS) | 
 	$(E) [CC] $@
 	$(Q)$(CC) $(CFLAGS) -I$(SRCDIR) -I$(TESTDIR) -o $@ $< $(TESTOBJS) $(LIBS)
 
+# The aimbot test needs the client code the detectors live in. Its missing
+# globals and the handful of functions it calls out to are in stub_engine.c.
+$(BUILDDIR)/test_aimbot: $(TESTDIR)/test_aimbot.c $(TESTOBJS) $(BUILDDIR)/g_client.o $(HEADERS) $(TESTHEADERS) | $(BUILDDIR)
+	$(E) [CC] $@
+	$(Q)$(CC) $(CFLAGS) -I$(SRCDIR) -I$(TESTDIR) -o $@ $< $(TESTOBJS) $(BUILDDIR)/g_client.o $(LIBS)
+
 # The cloud test also needs the Cloud Admin code itself.
 CLOUDTESTOBJS := $(BUILDDIR)/g_cloud.o $(BUILDDIR)/g_crypto.o
 
