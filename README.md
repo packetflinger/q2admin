@@ -246,7 +246,8 @@ Related options: `startup_attempts`, `clientsidetimeout`, `zbotdetectactivetimeo
 from one movement packet to the next:
 
 - **Jitter (`zbc_*`):** catches the characteristic view snapping of zbots and
-  ratbots.
+  ratbots: a view angle that jumps away and returns to exactly where it was
+  two movement packets earlier, held up for seconds at a time.
 - **Snap-fire (`snapfire_*`):** catches a view that jumps onto a player who
   wasn't near the crosshair, at the exact moment the player fires. This is the
   fingerprint of a silent-aim lock-on.
@@ -268,7 +269,7 @@ than one false positive kicking someone.
 zbc_enable "yes"
 zbc_jittermax "4"
 zbc_jittertime "10"
-zbc_jittermove "500"
+zbc_jittermove "4000"
 snapfire_enable "yes"
 snapfire_min_snap_deg "30"
 snapfire_off_crosshair_deg "40"
@@ -1214,9 +1215,9 @@ quoted text; **triple** is `"<count> <seconds> <silence>"` (or
 | `vpn_ignorelist` | string | empty | CIDR ranges exempt from the VPN check, separated by spaces or commas. |
 | `whois_active` | number | 0 | Number of whois records to keep. 0 disables whois. **cfg only.** |
 | `zbc_enable` | bool | yes | Enable aim jitter detection. |
-| `zbc_jittermax` | number | 4 | Jitter hits within `zbc_jittertime` before a player counts as a bot user. |
-| `zbc_jittermove` | number | 500 | View change between frames that counts as a jitter hit. |
-| `zbc_jittertime` | number | 10 | Length in seconds of the jitter window. |
+| `zbc_jittermax` | number | 4 | Jitter hits within `zbc_jittertime` before a player counts as a bot user. Hits are counted at most one a second, so this is roughly how many seconds of continuous jitter confirm a bot. |
+| `zbc_jittermove` | number | 4000 | Combined pitch and yaw change that counts as a jitter hit, in 16-bit angle units (65536 = a full turn, so 182 per degree). 4000 is about 22 degrees. |
+| `zbc_jittertime` | number | 10 | Length in seconds of the jitter window, measured from the first hit of a streak. |
 | `zbotdetect` | bool | yes | Enable proxy and bot detection. |
 | `zbotdetectactivetimeout` | number | 0 | Seconds to wait before acting on a detection. -1 picks a random delay of 5 to 5 + `randomwaitreporttime` seconds. |
 | `zbotuserdisplay` | string | `%s is using a client side proxy.` | Broadcast when a proxy user is detected. |

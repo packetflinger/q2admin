@@ -73,7 +73,9 @@ typedef struct {
     int toggle;         // for alternating angles between frames
     int jitter;         // jitter violation count. bot confirmed over threshold
     float jitter_time;  // ltime of first violation
-    float jitter_last;  // ltime of most recent violation
+    float jitter_last;  // ltime the pattern most recently matched
+    float jitter_counted;   // ltime of the most recent *counted* violation,
+                            // which is at most one a second - see checkForAimbot()
 } aimbot_t;
 
 // Tracks whether a player's view just snapped onto another player who

@@ -881,11 +881,14 @@ optional *impulse*. q2admin handles each one in this order:
 6. **`swap_attack_use`** swaps the attack and use buttons when enabled.
 7. **Aim analysis.** This only runs if the player isn't in limbo and hasn't
    already been caught:
-   - **Jitter** (`checkForAimbot()`, `zbc_*`): a large view jump that
-     immediately snaps back is the mark of an aimbot. More than
-     `zbc_jittermax` (4) such hits in a row is a confirmed bot, and the player
-     goes straight to the zbot verdict. Fewer raise `aimbot-jitter` (15 per
-     hit), which clears after `zbc_jittertime` (10 s) without another hit.
+   - **Jitter** (`checkForAimbot()`, `zbc_*`): a view jump of at least
+     `zbc_jittermove` (4000 angle units, about 22°) that snaps back to
+     exactly where it was two packets earlier is the mark of an aimbot. A
+     streak counts at most one hit a second however many usercmds match, so
+     more than `zbc_jittermax` (4) hits means roughly four seconds of
+     continuous jitter; that's a confirmed bot and the player goes straight
+     to the zbot verdict. Fewer raise `aimbot-jitter` (15 per hit), and the
+     streak resets `zbc_jittertime` (10 s) after its first hit.
    - **Snap-fire** (`checkForSnapFire()`): the view jumps at least
      `snapfire_min_snap_deg` (30°) in one frame onto an opponent who was more
      than `snapfire_off_crosshair_deg` (40°) off the crosshair, while the
@@ -1169,8 +1172,8 @@ job per frame) and with the client's ping.
 | Timescale userinfo | `0` | Kicked. |
 | `cl_maxfps` userinfo | `0` | Kicked. |
 | Zbot character test | Test string lost 4 times, or no reply | `zbot-detected` (removal, if `disconnectuser`). |
-| Aim jitter | More than `zbc_jittermax` in a row | Zbot verdict. |
-| Aim jitter | Isolated hits | `aimbot-jitter` (15 each). |
+| Aim jitter | More than `zbc_jittermax` seconds of it | Zbot verdict. |
+| Aim jitter | Shorter streaks | `aimbot-jitter` (15 each). |
 | Snap-fire | Snap onto a target while firing | `snap-fire` (15 each). |
 | Tracking | Too steady on a moving target | `aim-track` (30). |
 | Alias test | `alias` or *A* forwarded unexpanded | `alias-unsupported` (removal). |

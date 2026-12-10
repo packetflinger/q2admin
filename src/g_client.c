@@ -30,9 +30,13 @@ char testchars[] = "!@#%^&*()_=|?.>,<[{]}\':";
 //                            1         2          3         4         5         6         7         8
 int testcharslength = sizeof(testchars) - 1;
 
-int zbc_jittermax = 4;
-int zbc_jittertime = 10;
-int zbc_jittermove = 500;
+int zbc_jittermax = 4;      // seconds of continuous jitter to confirm a bot
+int zbc_jittertime = 10;    // seconds
+// In the engine's 16-bit angle units, not degrees: 65536 units is a full
+// turn, so one degree is 182. The old default of 500 was 2.7 degrees of
+// combined pitch and yaw, well inside the range of a hand resting on a
+// mouse, and it flagged people for it. See checkForAimbot().
+int zbc_jittermove = 4000;  // ~22 degrees
 
 bool zbc_enable = true;
 bool timescaledetect = true;
@@ -531,7 +535,12 @@ void stuffPrivateCommands(int client, edict_t *ent) {
  * as a confirmed aimbot and kicks off the zbot-detected flow) and below
  * that threshold it raises the softer SIGNAL_AIMBOT_JITTER signal
  * instead, feeding the weighted score system. The streak resets (and the
- * signal clears) once zbc_jittertime seconds pass without another hit.
+ * signal clears) once zbc_jittertime seconds pass from the first hit of
+ * the streak.
+ *
+ * A streak counts at most one hit a second no matter how many usercmds
+ * match, so zbc_jittermax is effectively a number of seconds of sustained
+ * jitter rather than a count of packets - see the gates below.
  *
  * client: the client's index, used to look up their per-client jitter
  *         tracking state (proxyinfo[client].aim_assist).
@@ -544,24 +553,71 @@ void stuffPrivateCommands(int client, edict_t *ent) {
  *
  * Called from ClientThink(), alongside checkForSnapFire()/checkForTracking().
  */
+#define ZBC_JITTER_INTERVAL     1.0f    // seconds between counted hits
+
 bool checkForAimbot(int client, usercmd_t *ucmd) {
-    int prev, cur;
+    int prev, cur, dpitch, dyaw;
     aimbot_t *a = &proxyinfo[client].aim_assist;
+
+    // Expire a stale streak before testing this usercmd rather than after.
+    // The other order let a hit reach zbc_jittermax, and so return a
+    // confirmed positive, on the strength of earlier hits that were already
+    // older than zbc_jittertime - the reset below never got the chance to
+    // run because the function had returned.
+    if (a->jitter && ltime > a->jitter_time + zbc_jittertime) {
+        a->jitter = 0;
+        clearSignal(client, SIGNAL_AIMBOT_JITTER);
+    }
 
     prev = a->toggle;
     a->toggle ^= 1;     // was 0 now 1, was 1 now 0
     cur = a->toggle;
 
+    // Cyclic differences, because these are 16-bit angles that wrap around:
+    // yaw's seam falls at 180 degrees, and a plain subtraction reads a
+    // twitch across it as a near-full-circle swing, clearing zbc_jittermove
+    // on its own however small the real movement was. That made the check
+    // tens of times more sensitive for a player facing one particular
+    // direction than for the same player facing anywhere else. Pitch is
+    // clamped well short of its wrap, but it costs nothing to match.
+    dpitch = abs((short) (ucmd->angles[PITCH] - a->angles[prev][PITCH]));
+    dyaw = abs((short) (ucmd->angles[YAW] - a->angles[prev][YAW]));
+
+    // Both axes have to be back where they were two usercmds ago - for an
+    // axis that never moved that is free, so this still allows a spike on
+    // one axis alone - but only one of them has to have moved in between.
+    // Requiring both to have moved missed the most common aimbot of all,
+    // the one that corrects yaw and leaves pitch alone: a pure yaw spike
+    // and revert scored nothing however large it was. A still view is
+    // still excluded, since then neither axis has moved.
     if (ucmd->angles[PITCH] == a->angles[cur][PITCH] &&
             ucmd->angles[YAW] == a->angles[cur][YAW] &&
-            ucmd->angles[PITCH] != a->angles[prev][PITCH] &&
-            ucmd->angles[YAW] != a->angles[prev][YAW] &&
-            abs(ucmd->angles[PITCH] - a->angles[prev][PITCH]) +
-            abs(ucmd->angles[YAW] - a->angles[prev][YAW]) >= zbc_jittermove) {
-        if (ltime <= a->jitter_last + frametime) {
+            (ucmd->angles[PITCH] != a->angles[prev][PITCH] ||
+             ucmd->angles[YAW] != a->angles[prev][YAW]) &&
+            dpitch + dyaw >= zbc_jittermove) {
+        // Two gates: the pattern has to have matched on the preceding
+        // usercmd too (an isolated spike and revert is not a streak), and a
+        // streak counts at most one hit a second.
+        //
+        // That second gate is the rate the count is meant to be in. A real
+        // oscillation matches on every usercmd, which is 60-120 a second
+        // from a modern client and all of them inside the same ltime, since
+        // ltime only advances once a server frame. Counting each one put
+        // five hits - a confirmed bot - within a fraction of a second of
+        // the first, and wrote a SIGNALRAISED line for every one of them:
+        // this signal's score is a running count, so raiseSignal() can't
+        // collapse the repeats the way it does for fixed-weight signals.
+        //
+        // One a second instead makes zbc_jittermax a number of seconds of
+        // sustained jitter, which is what it reads like and what it is
+        // documented as, and leaves the score to build up over the window
+        // rather than arriving all at once.
+        if (ltime <= a->jitter_last + frametime &&
+                ltime >= a->jitter_counted + ZBC_JITTER_INTERVAL) {
             if (!a->jitter) {
                 a->jitter_time = ltime;
             }
+            a->jitter_counted = ltime;
             raiseSignal(client, SIGNAL_AIMBOT_JITTER);
             if (a->jitter++ >= zbc_jittermax) {
                 return true;
@@ -572,10 +628,6 @@ bool checkForAimbot(int client, usercmd_t *ucmd) {
     a->angles[cur][PITCH] = ucmd->angles[PITCH];
     a->angles[cur][YAW] = ucmd->angles[YAW];
 
-    if (ltime > (a->jitter_time + zbc_jittertime)) {
-        a->jitter = 0;
-        clearSignal(client, SIGNAL_AIMBOT_JITTER);
-    }
     return false;
 }
 
