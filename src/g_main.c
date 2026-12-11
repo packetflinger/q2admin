@@ -473,9 +473,11 @@ void G_RunFrame(void) {
 
                     q2a_strncpy(buffer, va("%s\n", zbotuserdisplay), sizeof(buffer)-1);
 
+                    /* working out kicks in detection, stop wildly accuring players publicly
                     for (i = 0; i < numofdisplays; i++) {
                         gi.bprintf(PRINT_HIGH, buffer, NAME(client));
                     }
+                    */
                 }
 
                 if (customClientCmd[0]) {
