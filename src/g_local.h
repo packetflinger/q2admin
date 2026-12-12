@@ -218,6 +218,10 @@ typedef struct {
 
 #define MAXDETECTRETRIES   3
 
+// How long a client has to answer a stuffed probe before the matching
+// deadline signal is raised
+#define PROBE_DEADLINE     5.0f     // seconds
+
 #define CCMD_STARTUPTEST            BIT(0)
 #define CCMD_ZPROXYCHECK2           BIT(1)
 #define CCMD_ZBOTDETECTED           BIT(2)

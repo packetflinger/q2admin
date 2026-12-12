@@ -628,7 +628,8 @@ deadline. When the answer arrives, `doClientCommand()`:
    disconnect for 1 second later;
 4. tells Cloud Admin about the player.
 
-If no answer arrives within the second, `version-probe` (weight 20) is raised.
+If no answer arrives within five seconds, `version-probe` (weight 20) is
+raised.
 
 ### Automatic logins (immediately after `inuse`)
 
@@ -656,7 +657,7 @@ and admin-account holders are shown the commands their level allows.
 `QCMD_TESTTIMESCALE`:
 
 1. stuffs `<random20> $timescale`;
-2. sets a 1-second deadline;
+2. sets a 5-second deadline;
 3. queues itself again for 15 seconds later, for the whole visit.
 
 The reply must be exactly `1`. Anything else (`2`, `0.5`, `1.5`) is a
@@ -724,7 +725,7 @@ This test checks that the client really runs a Quake 2 console.
    `alias A B`. A genuine client defines the alias silently. A client or proxy
    that doesn't support `alias` forwards the whole line to the server; q2admin
    sees a command called `alias` and raises `alias-unsupported` (1,000,000).
-2. **One second later, `QCMD_TESTALIASCMD2`** stuffs `A` and sets a 1-second
+2. **One second later, `QCMD_TESTALIASCMD2`** stuffs `A` and sets a 5-second
    deadline:
    - a genuine client expands the alias and forwards `B`, which passes;
    - forwarding `A` itself means the alias wasn't expanded, which raises
@@ -795,7 +796,7 @@ With `checkvarcmds_enable` on and rules in `q2a_cvar.cfg`, each run of
 
 1. Stuffs `<random20> $<cvar>` for the **next** rule in the list, cycling
    through the list.
-2. Sets a 1-second deadline.
+2. Sets a 5-second deadline.
 3. Queues itself again for `checkvar_poll_time` later.
 
 When the answer arrives:
@@ -1165,10 +1166,10 @@ job per frame) and with the client's ping.
 | Ban list after version | Matches a deny rule | Shown the message and removed. |
 | Address limit | Over `ip_limit` | Disconnected. |
 | Startup handshake | No `q2startNN` after `startup_attempts` (3) sends | Zbot verdict, about 17 s after entering. |
-| Version probe | No reply within 1 s | `version-probe` (20). |
+| Version probe | No reply within 5 s | `version-probe` (20). |
 | Protocol | Older than the client's engine supports | `protocol-downgrade` (10). |
 | Timescale probe | Reply isn't `1` | `timescale-modified` (removal). |
-| Timescale probe | No reply within 1 s | `timescale-probe` (20). |
+| Timescale probe | No reply within 5 s | `timescale-probe` (20). |
 | Timescale userinfo | `0` | Kicked. |
 | `cl_maxfps` userinfo | `0` | Kicked. |
 | Zbot character test | Test string lost 4 times, or no reply | `zbot-detected` (removal, if `disconnectuser`). |
@@ -1177,14 +1178,14 @@ job per frame) and with the client's ping.
 | Snap-fire | Snap onto a target while firing | `snap-fire` (15 each). |
 | Tracking | Too steady on a moving target | `aim-track` (30). |
 | Alias test | `alias` or *A* forwarded unexpanded | `alias-unsupported` (removal). |
-| Alias test | No reply within 1 s | `alias-probe` (20). |
+| Alias test | No reply within 5 s | `alias-probe` (20). |
 | `rate` in stored userinfo | Missing | `wonky-userinfo` (15). |
 | Reconnect check | Decoy alias run | `bad-client` (removal) when next seen. |
 | Ratbot print test | Bot reply phrase | `ratbot-detected` (removal). |
 | Ratbot name test | Temporary name never arrives (4 tries) | `ratbot-detected` (removal, if `disconnectuser`). |
 | Private commands | Missing reply, or inverted reply received | `PRIVATELOG`; kicked if `private_command_kick`. |
 | Client variable | Out of range | Corrected value stuffed. |
-| Client variable | No reply within 1 s | `checkvar-probe` (20). |
+| Client variable | No reply within 5 s | `checkvar-probe` (20). |
 | msec | Over the limit, repeatedly | `msec-overrun` (20). |
 | msec | Under the minimum, repeatedly | `msec-underrun` (20). |
 | Impulses | Listed impulse | `impulse-sent` (10 each). |

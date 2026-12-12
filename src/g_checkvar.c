@@ -178,7 +178,7 @@ void checkVariableTest(edict_t *ent, int client, int idx) {
         }
         if (maxcheckvars) {
             proxyinfo[client].checkvar_idx = idx;
-            proxyinfo[client].checkvar_deadline[idx] = ltime + 1.0f;
+            proxyinfo[client].checkvar_deadline[idx] = ltime + PROBE_DEADLINE;
             randomString(proxyinfo[client].hack_checkvar, RANDOM_STRING_LENGTH);
             Q_snprintf(
                     buffer,

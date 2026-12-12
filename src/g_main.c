@@ -569,7 +569,7 @@ void G_RunFrame(void) {
             } else if (command == QCMD_TESTALIASCMD2) {
                 Q_snprintf(buffer, sizeof(buffer), "\n%s\n", proxyinfo[client].alias_test_str1);
                 stuffPlayer(ent, buffer);
-                proxyinfo[client].alias_deadline = ltime + 1.0f;
+                proxyinfo[client].alias_deadline = ltime + PROBE_DEADLINE;
                 proxyinfo[client].clientcommand |= CCMD_WAITFORALIASREPLY2;
             } else if (command == QCMD_DISPLOGFILE) {
                 displayLogFileCont(ent, client, data);
@@ -791,7 +791,7 @@ void G_RunFrame(void) {
                     randomString(proxyinfo[client].timescale_test_str, RANDOM_STRING_LENGTH);
                     Q_snprintf(buffer, sizeof(buffer), "%s $timescale\n", proxyinfo[client].timescale_test_str);
                     stuffPlayer(ent, buffer);
-                    proxyinfo[client].timescale_deadline = ltime + 1.0f;
+                    proxyinfo[client].timescale_deadline = ltime + PROBE_DEADLINE;
                     addCmdQueue(client, QCMD_TESTTIMESCALE, 15, 0, 0);
                 }
             } else if (command == QCMD_SETUPCL_PITCHSPEED) {
@@ -813,7 +813,7 @@ void G_RunFrame(void) {
             } else if (command == QCMD_CLIENTVERSION) {
                 randomString(proxyinfo[client].version_test, sizeof(proxyinfo[client].version_test));
                 Q_snprintf(buffer, sizeof(buffer), "%s $version\n", proxyinfo[client].version_test);
-                proxyinfo[client].version_deadline = ltime + 1.0f;
+                proxyinfo[client].version_deadline = ltime + PROBE_DEADLINE;
                 proxyinfo[client].clientcommand |= CCMD_WAITFORVERSION;
                 stuffPlayer(ent, buffer);
             } else if (command == QCMD_FREEZEPLAYER) {
