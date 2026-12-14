@@ -393,7 +393,7 @@ void ClientThink(edict_t *ent, usercmd_t *ucmd) {
     }
 
     // The three aim checks below are deliberately not gated on
-    // CCMD_ZBOTDETECTED. That flag means "judged, stop probing": eight paths
+    // CCMD_PROBINGDONE. That flag means "judged, stop probing": eight paths
     // set it, nothing clears it short of a disconnect, and LEVELCHANGE_KEEP
     // carries it across maps. Right for probing, wrong here - it let an
     // unrelated timescale or proxy verdict, or any verdict that didn't end in

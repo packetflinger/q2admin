@@ -2923,7 +2923,7 @@ void proxyDetected(edict_t *ent, int client) {
     serverLogZBot(ent, client);
 
     proxyinfo[client].clientcommand &= ~(CCMD_RATBOTDETECT | CCMD_ZPROXYCHECK2);
-    proxyinfo[client].clientcommand |= CCMD_ZBOTDETECTED;
+    proxyinfo[client].clientcommand |= CCMD_PROBINGDONE;
     if (displayzbotuser) {
         q2a_strncpy(buffer, zbotuserdisplay, sizeof(buffer)-1);
         q2a_strcat(buffer, "\n");
@@ -2983,7 +2983,7 @@ void ratbotDetected(edict_t *ent, int client) {
     serverLogZBot(ent, client);
 
     proxyinfo[client].clientcommand &= ~(CCMD_RATBOTDETECT | CCMD_ZPROXYCHECK2);
-    proxyinfo[client].clientcommand |= CCMD_ZBOTDETECTED;
+    proxyinfo[client].clientcommand |= CCMD_PROBINGDONE;
     if (displayzbotuser) {
         q2a_strncpy(buffer, zbotuserdisplay, sizeof(buffer)-1);
         q2a_strcat(buffer, "\n");
@@ -3047,7 +3047,7 @@ void timescaleDetected(edict_t *ent, int client) {
     serverLogZBot(ent, client);
 
     proxyinfo[client].clientcommand &= ~(CCMD_RATBOTDETECT | CCMD_ZPROXYCHECK2);
-    proxyinfo[client].clientcommand |= CCMD_ZBOTDETECTED;
+    proxyinfo[client].clientcommand |= CCMD_PROBINGDONE;
     if (displayzbotuser) {
         q2a_strncpy(buffer, timescaleuserdisplay, sizeof(buffer)-1);
         q2a_strcat(buffer, "\n");
@@ -3124,7 +3124,7 @@ void hackDetected(edict_t *ent, int client, unsigned int signal) {
     removeClientCommand(client, QCMD_TESTALIASCMD2);
 
     pi->clientcommand &= ~(CCMD_RATBOTDETECT | CCMD_ZPROXYCHECK2 | CCMD_WAITFORALIASREPLY1 | CCMD_WAITFORALIASREPLY2 | CCMD_WAITFORCONNECTREPLY);
-    pi->clientcommand |= CCMD_ZBOTDETECTED;
+    pi->clientcommand |= CCMD_PROBINGDONE;
 
     if (customClientCmd[0]) {
         addCmdQueue(client, QCMD_CUSTOM, 0, 0, 0);
@@ -3251,7 +3251,7 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
             // normal clients will "say" the disconnect request, just swallow it.
             return false;
         } else if (Q_stricmp(cmd, zbot_str_q2e) == 0) {
-            if (!zbotdetect || !proxyinfo[client].inuse || (proxyinfo[client].clientcommand & CCMD_ZBOTDETECTED)) {
+            if (!zbotdetect || !proxyinfo[client].inuse || (proxyinfo[client].clientcommand & CCMD_PROBINGDONE)) {
                 return false;
             }
 
@@ -3273,7 +3273,7 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
             addCmdQueue(client, QCMD_CLEAR, 0, 0, 0);
             proxyinfo[client].clientcommand |= CCMD_ZPROXYCHECK2;
             addCmdQueue(client, QCMD_ZPROXYCHECK2, (zbotdetectactivetimeout < 0) ? 5 + (randomwaitreporttime * random()) : zbotdetectactivetimeout, IW_ZBOTDETECT, 0);
-            proxyinfo[client].clientcommand |= CCMD_ZBOTDETECTED;
+            proxyinfo[client].clientcommand |= CCMD_PROBINGDONE;
 
             // try and get "unknown command" off the screen as fast as possible
             gi.cprintf(ent, PRINT_HIGH, "\n\n\n\n\n\n");

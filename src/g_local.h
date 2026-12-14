@@ -224,7 +224,7 @@ typedef struct {
 
 #define CCMD_STARTUPTEST            BIT(0)
 #define CCMD_ZPROXYCHECK2           BIT(1)
-#define CCMD_ZBOTDETECTED           BIT(2)
+#define CCMD_PROBINGDONE            BIT(2)  // judged, don't probe again
 #define CCMD_BANNED                 BIT(3)  // delay kick, connect to begin
 #define CCMD_NCSILENCE              BIT(4)  // name change silence
 #define CCMD_KICKED                 BIT(5)  // delay kick, connect to begin
@@ -250,7 +250,7 @@ typedef struct {
 #define CCMD_WAITFORVERSION         BIT(25)
 
 #define LEVELCHANGE_KEEP (CCMD_SCSILENCE | CCMD_CSILENCE | CCMD_PCSILENCE | \
-                          CCMD_ZBOTDETECTED | CCMD_KICKED | CCMD_NITRO2PROXY | \
+                          CCMD_PROBINGDONE | CCMD_KICKED | CCMD_NITRO2PROXY | \
                           CCMD_ZBOTCLEAR | CCMD_RBOTCLEAR | CCMD_BANNED | \
                           CCMD_RECONNECT | CCMD_REMEMBERHACK)
 

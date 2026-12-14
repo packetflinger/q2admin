@@ -38,8 +38,8 @@
  *
  * What is not covered here: raiseSignal() is stubbed, so the scoring and
  * the removal threshold it feeds are not exercised (see test_log.c for the
- * score formatting). ClientThink()'s gating of this check - zbc_enable and
- * the CCMD_ZBOTDETECTED flag - is not covered either; these call
+ * score formatting). Nor is ClientThink()'s zbc_enable gate, or the
+ * SIGNAL_ZBOT_DETECTED it raises on a confirmed positive; these call
  * checkForAimbot() directly.
  */
 

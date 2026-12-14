@@ -260,7 +260,7 @@ void G_RunFrame(void) {
 
                     addCmdQueue(client, QCMD_SHOWMOTD, 0, 0, 0);
 
-                    if (proxyinfo[client].clientcommand & CCMD_ZBOTDETECTED) {
+                    if (proxyinfo[client].clientcommand & CCMD_PROBINGDONE) {
                         break;
                     }
 
@@ -270,7 +270,7 @@ void G_RunFrame(void) {
                         if (zbotdetect) {
                             serverLogZBot(ent, client);
                             proxyinfo[client].clientcommand &= ~CCMD_STARTUPTEST;
-                            proxyinfo[client].clientcommand |= (CCMD_ZBOTDETECTED | CCMD_ZPROXYCHECK2);
+                            proxyinfo[client].clientcommand |= (CCMD_PROBINGDONE | CCMD_ZPROXYCHECK2);
                             addCmdQueue(client, QCMD_ZPROXYCHECK2, 1, IW_STARTUP, 0);
                             proxyinfo[client].charindex = ZR_STARTUP_NOREPLY;
                             logEvent(LT_INTERNALWARN, client, ent, "Startup Init Fail", IW_STARTUPFAIL, 0.0, true);
@@ -375,7 +375,7 @@ void G_RunFrame(void) {
                     addCmdQueue(client, command, 0, data, str);
                 }
             } else if (command == QCMD_STARTUPTEST) {
-                if (proxyinfo[client].clientcommand & CCMD_ZBOTDETECTED) {
+                if (proxyinfo[client].clientcommand & CCMD_PROBINGDONE) {
                     break;
                 }
 
@@ -383,7 +383,7 @@ void G_RunFrame(void) {
                     if (zbotdetect) {
                         serverLogZBot(ent, client);
                         proxyinfo[client].clientcommand &= ~CCMD_STARTUPTEST;
-                        proxyinfo[client].clientcommand |= (CCMD_ZBOTDETECTED | CCMD_ZPROXYCHECK2);
+                        proxyinfo[client].clientcommand |= (CCMD_PROBINGDONE | CCMD_ZPROXYCHECK2);
                         addCmdQueue(client, QCMD_ZPROXYCHECK2, 1, IW_STARTUPTEST, 0);
                         proxyinfo[client].charindex = ZR_STARTUP_NOREPLY2;
                         logEvent(LT_INTERNALWARN, client, ent, "Startup Init Fail 2", IW_STARTUPFAIL, 0.0, true);
@@ -452,7 +452,7 @@ void G_RunFrame(void) {
                 }
 
                 // yes...  detected by long timeout or the normal timeout on detect
-                if (!(proxyinfo[client].clientcommand & CCMD_ZBOTDETECTED)) {
+                if (!(proxyinfo[client].clientcommand & CCMD_PROBINGDONE)) {
                     if (proxyinfo[client].retries < MAXDETECTRETRIES) {
                         // try and get "unknown command" off the screen as fast as possible
                         proxyinfo[client].clientcommand &= ~CCMD_ZPROXYCHECK2;
@@ -466,7 +466,7 @@ void G_RunFrame(void) {
                 }
 
                 proxyinfo[client].clientcommand &= ~CCMD_ZPROXYCHECK2;
-                proxyinfo[client].clientcommand |= CCMD_ZBOTDETECTED;
+                proxyinfo[client].clientcommand |= CCMD_PROBINGDONE;
 
                 if (displayzbotuser) {
                     //unsigned int i;
@@ -527,7 +527,7 @@ void G_RunFrame(void) {
                 }
 
                 // yes...  detected by long timeout or the normal timeout on detect
-                if (!(proxyinfo[client].clientcommand & CCMD_ZBOTDETECTED)) {
+                if (!(proxyinfo[client].clientcommand & CCMD_PROBINGDONE)) {
                     if (proxyinfo[client].rbotretries < MAXDETECTRETRIES) {
                         //            proxyinfo[client].clientcommand &= ~CCMD_RATBOTDETECTNAME;
                         addCmdQueue(client, QCMD_TESTRATBOT3, 2 + (3 * random()), 0, 0);
@@ -540,7 +540,7 @@ void G_RunFrame(void) {
                 }
 
                 proxyinfo[client].clientcommand &= ~CCMD_RATBOTDETECTNAME;
-                proxyinfo[client].clientcommand |= CCMD_ZBOTDETECTED;
+                proxyinfo[client].clientcommand |= CCMD_PROBINGDONE;
 
                 if (displayzbotuser) {
                     unsigned int i;
