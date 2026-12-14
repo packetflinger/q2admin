@@ -395,10 +395,27 @@ void ClientThink(edict_t *ent, usercmd_t *ucmd) {
     if (!(cl->clientcommand & BANCHECK)) {
         if (zbc_enable && !(cl->clientcommand & CCMD_ZBOTDETECTED)) {
             if (checkForAimbot(client, ucmd)) {
-                cl->clientcommand |= (CCMD_ZBOTDETECTED | CCMD_ZPROXYCHECK2);
-                removeClientCommand(client, QCMD_ZPROXYCHECK1);
-                addCmdQueue(client, QCMD_ZPROXYCHECK2, 1, IW_ZBCHECK, 0);
-                addCmdQueue(client, QCMD_RESTART, 1, IW_ZBCHECK, 0);
+                // Raise the verdict here rather than handing it to the
+                // QCMD_ZPROXYCHECK2 alarm. That alarm exists to decide what
+                // to do when a client never answered the console probe, and
+                // borrowing it to deliver an unrelated aim verdict meant the
+                // verdict could be thrown away: its first two guards check
+                // how far the console test has got, and charindex sitting at
+                // the end of the test string - the normal state for every
+                // honest player who finished it - took the second one, which
+                // logs an LT_INTERNALWARN and returns before raising
+                // anything. The player kept playing, but CCMD_ZBOTDETECTED
+                // had already been set, which silently switched off all
+                // three aim checks for the rest of their connection.
+                //
+                // raiseSignal() de-duplicates, since SIGNAL_ZBOT_DETECTED is
+                // not in SIGNAL_SCORE_VARIES, and checkForAimbot()'s own
+                // jitter counter won't confirm again inside zbc_jittertime,
+                // so nothing else is needed to keep this quiet.
+                if (customClientCmd[0]) {
+                    addCmdQueue(client, QCMD_CUSTOM, 0, 0, 0);
+                }
+                raiseSignal(client, SIGNAL_ZBOT_DETECTED);
             }
         }
         

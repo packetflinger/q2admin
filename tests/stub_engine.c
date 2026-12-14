@@ -92,6 +92,7 @@ bool displayimpulses;
 bool checkvarcmds_enable;
 checkvar_t checkvarList[CHECKVAR_MAX];
 char customServerCmd[256];
+char customClientCmd[256];
 int gl_driver_check;
 bool q2a_command_check;
 
