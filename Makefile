@@ -288,12 +288,16 @@ strip: $(OUTPUT)
 #
 # The library is NOT stripped - with the bundled static dependencies that
 # leaves it around 8-10MB. Run "make strip" first for a smaller archive.
-# config/example.cfg is included when it has been generated ("make
-# example-cfg"); it is not in the repo.
 RELEASEDIR ?= release-$(CPU)
 RELEASENAME := q2admin-r$(VER)-$(CPU)
 RELEASESTAGE := $(RELEASEDIR)/$(RELEASENAME)
-CONFIGS := $(wildcard config/*.cfg)
+# config/example.cfg is left out deliberately. It documents the options an
+# operator is likely to change and is generated from the command table, so it
+# is reference material rather than a config the server loads. Naming it here
+# would also make it a prerequisite of the archive, and it has a rule, so
+# "make release" would regenerate it and write into the source tree - which is
+# exactly what the example-cfg target below is kept out of "all" to avoid.
+CONFIGS := $(filter-out config/example.cfg,$(wildcard config/*.cfg))
 
 ifdef CONFIG_WINDOWS
     RELEASEARCHIVE := $(RELEASEDIR)/$(RELEASENAME).zip
