@@ -1,5 +1,9 @@
-# Override defaults in the file named ".config" in the same directory as the
-# source.
+# Override defaults in the file named ".config" in the same directory as this
+# Makefile.
+#
+# Sources live in src/. Everything the build produces (objects, dependency
+# files and the library) goes in build-<cpu>/ (eg build-x86_64), so
+# "make clean" just removes that directory.
 #
 # For verbose output, to see the exact command used for building each at each
 # step, define the "V" environment variable. Example: $ V=1 make
@@ -46,6 +50,7 @@ LD ?= ld
 WINDRES ?= windres
 STRIP ?= strip
 RM ?= rm -f
+PYTHON ?= python3
 
 # Assuming linux at this point, update later for windows/mac
 ifndef SHARED_DEPS
@@ -70,15 +75,28 @@ else
 endif
 
 ifdef CONFIG_MACOS
-    LDFLAGS += -framework CoreFoundation \
-               -framework CoreServices \
-               -framework SystemConfiguration
+    # Needed by the bundled libcurl. Kept in its own variable because the
+    # tools in tools/ need them too, and cannot take LDFLAGS as a whole:
+    # that carries -shared, which an executable must not have.
+    FRAMEWORKS := -framework CoreFoundation \
+                  -framework CoreServices \
+                  -framework SystemConfiguration
+    LDFLAGS += $(FRAMEWORKS)
 endif
 
 ifdef CONFIG_WINDOWS
     CC = i686-w64-mingw32-gcc
     STRIP = i686-w64-mingw32-strip
     WINDRES = i686-w64-mingw32-windres
+    OBJCOPY = i686-w64-mingw32-objcopy
+    # Some of the prebuilt libraries in deps/win32 carry DWARF 5 debug
+    # sections the MinGW linker doesn't know how to place. It puts them ahead
+    # of .text, which leaves the DLL an invalid image that Windows (and Wine)
+    # refuse to load, so they're removed after linking. The rest of the debug
+    # info is kept.
+    POSTLINK = $(OBJCOPY) --remove-section=.debug_loclists \
+               --remove-section=.debug_rnglists \
+               --remove-section=.debug_line_str $@
     CFLAGS += -DQ2ADMINCLIB=1 -static -static-libgcc -DCURL_STATICLIB
     CFLAGS += -Wno-unknown-pragmas
     LDFLAGS += -mconsole
@@ -102,17 +120,32 @@ ifdef CONFIG_WINDOWS
             deps/win32/lib/libSDL2main.a \
             deps/win32/lib/libmingw32.a \
             deps/win32/lib/libdl.a \
+            deps/win32/lib/libsqlite3.a \
             -static -static-libgcc \
-           -lpthread -ldl -lsqlite3
+            -lpthread
     INCLUDES = -Ideps/win32/include \
                -I/usr/i686-w64-mingw32/sys-root/mingw/include
-    CFLAGS = -Wall -O3 -fno-strict-aliasing -g -MMD -DCURL_STATICLIB  $(INCLUDES)
+    # Vista or later, for inet_pton()/inet_ntop() from ws2tcpip.h. MinGW
+    # otherwise targets XP and leaves them undeclared.
+    CFLAGS = -Wall -O3 -fno-strict-aliasing -g -MMD -DCURL_STATICLIB -D_WIN32_WINNT=0x0600 $(INCLUDES)
 else
-    CFLAGS += -fPIC -ffast-math -w -DLINUX
+    # No -w here. It used to sit at the end of this line, where it cancelled
+    # the -Wall set above and hid every warning in the build - including the
+    # ones that turned out to be real bugs: a player-controlled printf format
+    # string, an out-of-bounds write into logFiles[], and a ban check that
+    # could never fire.
+    #
+    # Two groups are silenced because they are not about this code:
+    # OpenSSL deprecates most of the RSA/EVP API we call, and clang does not
+    # know the -Wstringop-truncation pragma g_http.c uses for GCC.
+    CFLAGS += -fPIC -ffast-math -DLINUX
+    CFLAGS += -Wno-deprecated-declarations -Wno-unknown-warning-option
 endif
 
 CFLAGS += -DQ2A_COMMIT='"$(VER)"' -DQ2A_REVISION=$(REV) -DCPU='"$(CPU)"'
 RCFLAGS += -DQ2A_REVISION=$(REV) -DYEAR='\"$(YEAR)\"'
+
+SRCDIR := src
 
 HEADERS :=  game.h \
             g_admin.h \
@@ -127,19 +160,21 @@ HEADERS :=  game.h \
             g_flood.h \
             g_http.h \
             g_init.h \
-            g_ip.h \
             g_json.h \
             g_local.h \
             g_log.h \
             g_lrcon.h \
             g_net.h \
+            g_protocol.h \
             g_queue.h \
             g_regex.h \
+            g_signal.h \
             g_spawn.h \
             g_timer.h \
             g_util.h \
             g_vote.h \
             g_vpn.h \
+            g_vpncache.h \
             g_whois.h \
             platform.h \
             profile.h \
@@ -157,20 +192,22 @@ OBJS :=     g_admin.o \
             g_flood.o \
             g_http.o \
             g_init.o \
-            g_ip.o \
             g_json.o \
             g_libc.o \
             g_log.o \
             g_lrcon.o \
             g_main.o \
             g_net.o \
+            g_protocol.o \
             g_queue.o \
             g_regex.o \
+            g_signal.o \
             g_spawn.o \
             g_timer.o \
             g_util.o \
             g_vote.o \
             g_vpn.o \
+            g_vpncache.o \
             g_whois.o
 
 ifdef CONFIG_WINDOWS
@@ -184,11 +221,20 @@ else
     TARGET ?= game$(CPU)-q2admin-r$(VER).$(EXT)
 endif
 
-all: $(TARGET)
+# Everything the build produces (objects, dependency files and the library)
+# goes in one directory per architecture, so "make clean" only has to remove
+# that directory. Set after the Windows block above, which changes CPU.
+BUILDDIR ?= build-$(CPU)
+
+HEADERS := $(addprefix $(SRCDIR)/,$(HEADERS))
+OBJS := $(addprefix $(BUILDDIR)/,$(OBJS))
+OUTPUT := $(BUILDDIR)/$(TARGET)
+
+all: $(OUTPUT)
 
 default: all
 
-.PHONY: all default clean strip
+.PHONY: all default clean strip cloudsetup example-cfg
 
 # Define V=1 to show command line.
 ifdef V
@@ -201,26 +247,116 @@ endif
 
 -include $(OBJS:.o=.d)
 
-%.o: %.c $(HEADERS)
+$(BUILDDIR):
+	$(Q)mkdir -p $@
+
+$(BUILDDIR)/%.o: $(SRCDIR)/%.c $(HEADERS) | $(BUILDDIR)
 	$(E) [CC] $@
 	$(Q)$(CC) -c $(CFLAGS) -o $@ $<
 
-%.o: %.rc
+$(BUILDDIR)/%.o: $(SRCDIR)/%.rc | $(BUILDDIR)
 	$(E) [RC] $@
 	$(Q)$(WINDRES) $(RCFLAGS) -o $@ $<
 
-$(TARGET): $(OBJS)
+$(OUTPUT): $(OBJS)
 	$(E) [LD] $@
 	$(Q)$(CC) $(LDFLAGS) -o $@ $^ $(LIBS)
+ifdef POSTLINK
+	$(Q)$(POSTLINK)
+endif
 
 clean:
-	$(E) [CLEAN]
-	$(Q)$(RM) *.o *.d $(TARGET) genkeys
+	$(E) [CLEAN] $(BUILDDIR)
+	$(Q)$(RM) -r $(BUILDDIR)
 
-strip: $(TARGET)
-	$(E) [STRIP]
-	$(Q)$(STRIP) $(TARGET)
+strip: $(OUTPUT)
+	$(E) [STRIP] $(OUTPUT)
+	$(Q)$(STRIP) $(OUTPUT)
 
-genkeys:
-	$(E) [CC] genkeys
-	$(Q)$(CC) -o genkeys genkeys.c -lcrypto
+# The Cloud Admin onboarding wizard. Links the bundled OpenSSL and libcurl
+# through $(CFLAGS)/$(LIBS) rather than whatever the build host has: macOS
+# ships LibreSSL as -lcrypto, which cannot write PKCS#8 for every algorithm.
+cloudsetup: $(BUILDDIR)/cloudsetup
+
+$(BUILDDIR)/cloudsetup: tools/cloudsetup.c | $(BUILDDIR)
+	$(E) [CC] $@
+	$(Q)$(CC) $(CFLAGS) -o $@ $< $(LIBS) $(FRAMEWORKS)
+
+# config/example.cfg lists the config options an operator is likely to
+# change - the ones whose q2aCommands[] entry sets "common" - with the default
+# each takes. It is generated from that table rather than maintained by hand,
+# so it has to be regenerated whenever a command is added, renamed or removed.
+# It writes into the source tree, so it is deliberately NOT part of "all" - run
+# it yourself and commit the result.
+#
+# For every config option rather than just the common ones, run the generator
+# directly with --all and send it somewhere else:
+#
+#     python3 tools/gen-example-cfg.py --all /tmp/everything.cfg
+#
+# The generator also warns about settings in config/*.cfg that match no
+# command and are therefore silently ignored by the real parser.
+EXAMPLECFG := config/example.cfg
+
+example-cfg: $(EXAMPLECFG)
+
+$(EXAMPLECFG): tools/gen-example-cfg.py $(wildcard $(SRCDIR)/*.c) $(wildcard $(SRCDIR)/*.h)
+	$(E) [GEN] $@
+	$(Q)$(PYTHON) $< $@
+
+# Unit tests. Each tests/test_*.c becomes its own program, linked against the
+# real objects from $(BUILDDIR) so the tests exercise shipped code rather than
+# a copy. tests/stub_engine.c stands in for the engine and the wrapped mod.
+#
+#     make test              build and run them all
+#     make test TESTS=net    just tests/test_net.c
+#
+# Only code that does not need a live engine is testable this way; see the
+# comment at the top of tests/stub_engine.c for what is faked and what is not.
+TESTDIR  := tests
+TESTS    ?= $(patsubst $(TESTDIR)/test_%.c,%,$(wildcard $(TESTDIR)/test_*.c))
+TESTBINS := $(addprefix $(BUILDDIR)/test_,$(TESTS))
+TESTHEADERS := $(wildcard $(TESTDIR)/*.h)
+
+# Objects every test links. g_util.o supplies the string helpers, g_regex.o
+# the pattern matching that identifyClient() uses.
+TESTOBJS := $(BUILDDIR)/g_net.o $(BUILDDIR)/g_protocol.o \
+            $(BUILDDIR)/g_util.o $(BUILDDIR)/g_regex.o $(BUILDDIR)/g_log.o \
+            $(BUILDDIR)/g_ban.o $(BUILDDIR)/g_vpncache.o \
+            $(BUILDDIR)/stub_engine.o
+
+.PHONY: test
+test: $(TESTBINS)
+	$(Q)fail=0; for t in $(TESTBINS); do \
+	    echo "=== $$t ==="; $$t || fail=1; \
+	done; \
+	if [ $$fail -ne 0 ]; then \
+	    echo; \
+	    if [ -t 1 ] && [ -z "$$NO_COLOR" ]; then \
+	        printf '\033[31mTESTS FAILED\033[0m\n'; \
+	    else \
+	        echo "TESTS FAILED"; \
+	    fi; \
+	    exit 1; \
+	fi
+
+$(BUILDDIR)/stub_engine.o: $(TESTDIR)/stub_engine.c $(HEADERS) $(TESTHEADERS) | $(BUILDDIR)
+	$(E) [CC] $@
+	$(Q)$(CC) -c $(CFLAGS) -I$(SRCDIR) -I$(TESTDIR) -o $@ $<
+
+$(BUILDDIR)/test_%: $(TESTDIR)/test_%.c $(TESTOBJS) $(HEADERS) $(TESTHEADERS) | $(BUILDDIR)
+	$(E) [CC] $@
+	$(Q)$(CC) $(CFLAGS) -I$(SRCDIR) -I$(TESTDIR) -o $@ $< $(TESTOBJS) $(LIBS)
+
+# The aimbot test needs the client code the detectors live in. Its missing
+# globals and the handful of functions it calls out to are in stub_engine.c.
+$(BUILDDIR)/test_aimbot: $(TESTDIR)/test_aimbot.c $(TESTOBJS) $(BUILDDIR)/g_client.o $(HEADERS) $(TESTHEADERS) | $(BUILDDIR)
+	$(E) [CC] $@
+	$(Q)$(CC) $(CFLAGS) -I$(SRCDIR) -I$(TESTDIR) -o $@ $< $(TESTOBJS) $(BUILDDIR)/g_client.o $(LIBS)
+
+# The cloud test also needs the Cloud Admin code itself.
+CLOUDTESTOBJS := $(BUILDDIR)/g_cloud.o $(BUILDDIR)/g_crypto.o
+
+$(BUILDDIR)/test_cloud: $(TESTDIR)/test_cloud.c $(TESTOBJS) $(CLOUDTESTOBJS) $(HEADERS) $(TESTHEADERS) | $(BUILDDIR)
+	$(E) [CC] $@
+	$(Q)$(CC) $(CFLAGS) -I$(SRCDIR) -I$(TESTDIR) -o $@ $< $(TESTOBJS) $(CLOUDTESTOBJS) $(LIBS)

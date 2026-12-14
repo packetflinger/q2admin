@@ -2,3 +2,5 @@
 *.d
 .*
 *.so
+*.sqlite
+build-*/
