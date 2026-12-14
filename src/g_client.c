@@ -392,26 +392,22 @@ void ClientThink(edict_t *ent, usercmd_t *ucmd) {
         }
     }
 
+    // The three aim checks below are deliberately not gated on
+    // CCMD_ZBOTDETECTED. That flag means "judged, stop probing": eight paths
+    // set it, nothing clears it short of a disconnect, and LEVELCHANGE_KEEP
+    // carries it across maps. Right for probing, wrong here - it let an
+    // unrelated timescale or proxy verdict, or any verdict that didn't end in
+    // a removal, switch aim checking off for the rest of the connection.
     if (!(cl->clientcommand & BANCHECK)) {
-        if (zbc_enable && !(cl->clientcommand & CCMD_ZBOTDETECTED)) {
+        if (zbc_enable) {
             if (checkForAimbot(client, ucmd)) {
-                // Raise the verdict here rather than handing it to the
-                // QCMD_ZPROXYCHECK2 alarm. That alarm exists to decide what
-                // to do when a client never answered the console probe, and
-                // borrowing it to deliver an unrelated aim verdict meant the
-                // verdict could be thrown away: its first two guards check
-                // how far the console test has got, and charindex sitting at
-                // the end of the test string - the normal state for every
-                // honest player who finished it - took the second one, which
-                // logs an LT_INTERNALWARN and returns before raising
-                // anything. The player kept playing, but CCMD_ZBOTDETECTED
-                // had already been set, which silently switched off all
-                // three aim checks for the rest of their connection.
-                //
-                // raiseSignal() de-duplicates, since SIGNAL_ZBOT_DETECTED is
-                // not in SIGNAL_SCORE_VARIES, and checkForAimbot()'s own
-                // jitter counter won't confirm again inside zbc_jittertime,
-                // so nothing else is needed to keep this quiet.
+                // Raised here rather than handed to the QCMD_ZPROXYCHECK2
+                // alarm: that alarm judges a client who never answered the
+                // console probe, and its guards on how far that test has got
+                // would throw an aim verdict away. raiseSignal()
+                // de-duplicates and the jitter counter won't confirm again
+                // inside zbc_jittertime, so the detour bought no rate
+                // limiting either.
                 if (customClientCmd[0]) {
                     addCmdQueue(client, QCMD_CUSTOM, 0, 0, 0);
                 }
@@ -420,13 +416,13 @@ void ClientThink(edict_t *ent, usercmd_t *ucmd) {
         }
         
         profile_start(3);
-        if (snapfire_enable && !(cl->clientcommand & CCMD_ZBOTDETECTED)) {
+        if (snapfire_enable) {
             checkForSnapFire(client, ent, ucmd);
         }
         profile_stop_2(3, "q2a->checkForSnapFire", 0, NULL);
 
         profile_start(3);
-        if (track_enable && !(cl->clientcommand & CCMD_ZBOTDETECTED)) {
+        if (track_enable) {
             checkForTracking(client, ent, ucmd);
         }
         profile_stop_2(3, "q2a->checkForTracking", 0, NULL);
