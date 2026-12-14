@@ -57,8 +57,8 @@ static void cloudFreeAddress(void) {
  * Takes no parameters and returns nothing. Leaves the state at
  * CLOUD_STATE_DISABLED.
  *
- * Called from cloudInit(), and from cloudRun() for "sv !cloud disconnect"
- * and "sv !cloud reconnect".
+ * Called from cloudInit(), and from cloudDisconnectRun() for
+ * "sv !cloud_disconnect" and "sv !cloud_reconnect".
  */
 static void cloudResetState(void) {
     cloud_connection_t *c = &cloud.connection;
@@ -103,12 +103,12 @@ static void cloudResetState(void) {
  *
  * Takes no parameters and returns nothing; fills the global cloud.
  *
- * Called from InitGame() (g_init.c) at server start, and from cloudRun()
- * for "sv !cloud connect" and "sv !cloud reconnect".
+ * Called from InitGame() (g_init.c) at server start, and from
+ * cloudConnectRun() for "sv !cloud_connect" and "sv !cloud_reconnect".
  */
 void cloudInit() {
     if (cloud.state != CLOUD_STATE_DISABLED) {
-        cloudPrintf("already running, use \"sv !cloud reconnect\" to restart\n");
+        cloudPrintf("already running, use \"sv !cloud_reconnect\" to restart\n");
         return;
     }
 
@@ -2588,27 +2588,81 @@ void cloudRun(int startarg, edict_t *ent, int client) {
         return;
     }
 
-    // cloudResetState() rather than wiping cloud outright, so the map name,
-    // slot count and port set by SpawnEntities() survive for the next hello.
     if (Q_stricmp(command, "reconnect") == 0) {
-        cloudDisconnect();
-        cloudResetState();
-        cloudPrintf("disconnected\n");
-        cloudInit();
+        cloudReconnectRun(startarg, ent, client);
         return;
     }
 
     if (Q_stricmp(command, "disconnect") == 0) {
-        cloudDisconnect();
-        cloudResetState();
-        cloudPrintf("disconnected\n");
+        cloudDisconnectRun(startarg, ent, client);
         return;
     }
 
     if (Q_stricmp(command, "connect") == 0) {
-        cloudInit();
+        cloudConnectRun(startarg, ent, client);
         return;
     }
+}
+
+/**
+ * Runs "sv !cloud_connect": opens the Cloud Admin connection, the same way
+ * server start does. cloudInit() only starts the DNS lookup and loads the
+ * keys; cloudFrame() opens the socket on a later frame, once the lookup has
+ * had time to finish.
+ *
+ * Prints a reminder and does nothing if Cloud Admin is already running -
+ * restarting a live connection is !cloud_reconnect.
+ *
+ * startarg, ent, client: unused. The command takes no arguments, and it is
+ *                        server console only, so ent is always NULL.
+ *
+ * Returns nothing.
+ *
+ * Called through the "cloud_connect" entry in q2aCommands[] (g_cmd.c), and
+ * from cloudRun() for the older "sv !cloud connect" spelling.
+ */
+void cloudConnectRun(int startarg, edict_t *ent, int client) {
+    cloudInit();
+}
+
+/**
+ * Runs "sv !cloud_disconnect": closes the connection and clears the
+ * connection state.
+ *
+ * cloudResetState() rather than wiping cloud outright, so the map name,
+ * slot count and port that SpawnEntities() set survive for the next hello.
+ * It leaves the state at CLOUD_STATE_DISABLED, which is what stops
+ * cloudFrame() from reconnecting on the next frame - an ordinary
+ * cloudDisconnect() on its own would be undone immediately.
+ *
+ * startarg, ent, client: unused, see cloudConnectRun().
+ *
+ * Returns nothing.
+ *
+ * Called through the "cloud_disconnect" entry in q2aCommands[] (g_cmd.c),
+ * and from cloudRun() for the older "sv !cloud disconnect" spelling.
+ */
+void cloudDisconnectRun(int startarg, edict_t *ent, int client) {
+    cloudDisconnect();
+    cloudResetState();
+    cloudPrintf("disconnected\n");
+}
+
+/**
+ * Runs "sv !cloud_reconnect": disconnect, then connect. Unlike
+ * !cloud_connect this works on a live connection, since the disconnect
+ * leaves the state disabled for cloudInit() to pick up.
+ *
+ * startarg, ent, client: unused, see cloudConnectRun().
+ *
+ * Returns nothing.
+ *
+ * Called through the "cloud_reconnect" entry in q2aCommands[] (g_cmd.c),
+ * and from cloudRun() for the older "sv !cloud reconnect" spelling.
+ */
+void cloudReconnectRun(int startarg, edict_t *ent, int client) {
+    cloudDisconnectRun(startarg, ent, client);
+    cloudConnectRun(startarg, ent, client);
 }
 
 /**

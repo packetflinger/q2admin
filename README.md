@@ -1674,6 +1674,19 @@ sv !cloud status
 sv !cloud reconnect
 ```
 
+#### `cloud_connect`, `cloud_disconnect`, `cloud_reconnect` (console only)
+The same three actions as their `sv !cloud <action>` spellings, as
+commands in their own right. No arguments.
+
+`cloud_connect` does nothing to a connection that's already up; use
+`cloud_reconnect` to restart one. A disconnected connection stays down
+until something connects it again.
+```
+sv !cloud_disconnect
+sv !cloud_connect
+sv !cloud_reconnect
+```
+
 #### `reloadloginfile`
 Reload `q2a_login.cfg` and `q2a_bypass.cfg`.
 ```

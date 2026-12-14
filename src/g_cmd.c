@@ -329,6 +329,35 @@ q2acmd_t q2aCommands[] = {
         cloud_config.uuid,
         false,
     },
+    // After the other cloud_* entries, not next to "cloud": doServerCommand()
+    // walks this table in order and takes the first name the typed text is a
+    // prefix of, so putting these earlier would change what the existing
+    // abbreviations resolve to. "cloud" has to stay ahead of all of them for
+    // "!cloud" itself to keep working.
+    {
+        "cloud_connect",
+        CMDCTX_SERVERCONSOLE,
+        CMDTYPE_COMMAND,
+        NULL,
+        false,
+        cloudConnectRun,
+    },
+    {
+        "cloud_disconnect",
+        CMDCTX_SERVERCONSOLE,
+        CMDTYPE_COMMAND,
+        NULL,
+        false,
+        cloudDisconnectRun,
+    },
+    {
+        "cloud_reconnect",
+        CMDCTX_SERVERCONSOLE,
+        CMDTYPE_COMMAND,
+        NULL,
+        false,
+        cloudReconnectRun,
+    },
     {
         "client_map_cfg",
         CMDCTX_CFGFILE | CMDCTX_CLIENTCONSOLE | CMDCTX_SERVERCONSOLE,
