@@ -3102,11 +3102,9 @@ void timescaleDetected(edict_t *ent, int client) {
  *
  * Two asymmetries with the sibling detectors are worth knowing: this one
  * doesn't call serverLogZBot(), so a detection here produces no LT_ZBOT
- * log entry and doesn't fire the customservercmd hook; and it doesn't
- * call evaluateSignalScore(), so even a kick-weight signal doesn't
- * remove the client until something else evaluates their score. Callers
- * also still set pi->hack.type before calling, but nothing reads it any
- * more now that the signal is passed in directly.
+ * log entry and doesn't fire the customservercmd hook. Callers also still
+ * set pi->hack.type before calling, but nothing reads it any more now that
+ * the signal is passed in directly.
  */
 void hackDetected(edict_t *ent, int client, unsigned int signal) {
     proxyinfo_t *pi = &proxyinfo[client];
