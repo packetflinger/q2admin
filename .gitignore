@@ -4,3 +4,4 @@
 *.so
 *.sqlite
 build-*/
+release-*/
