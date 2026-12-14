@@ -2,8 +2,9 @@
 # Makefile.
 #
 # Sources live in src/. Everything the build produces (objects, dependency
-# files and the library) goes in build-<cpu>/ (eg build-x86_64), so
-# "make clean" just removes that directory.
+# files and the library) goes in build-<cpu>/ (eg build-x86_64), and
+# "make release" puts its archive in release-<cpu>/ beside it, so "make clean"
+# just removes those two directories.
 #
 # For verbose output, to see the exact command used for building each at each
 # step, define the "V" environment variable. Example: $ V=1 make
@@ -234,7 +235,7 @@ all: $(OUTPUT)
 
 default: all
 
-.PHONY: all default clean strip cloudsetup example-cfg
+.PHONY: all default clean strip release cloudsetup example-cfg
 
 # Define V=1 to show command line.
 ifdef V
@@ -268,10 +269,54 @@ endif
 clean:
 	$(E) [CLEAN] $(BUILDDIR)
 	$(Q)$(RM) -r $(BUILDDIR)
+	$(E) [CLEAN] $(RELEASEDIR)
+	$(Q)$(RM) -r $(RELEASEDIR)
 
 strip: $(OUTPUT)
 	$(E) [STRIP] $(OUTPUT)
 	$(Q)$(STRIP) $(OUTPUT)
+
+# A distributable archive: the built library plus every config/*.cfg. Goes in
+# release-<cpu>/ next to build-<cpu>/, and "make clean" removes it with the
+# rest. .tar.gz everywhere except the Windows cross-build, which gets .zip.
+#
+# The files are staged in a directory named after the release and packed from
+# there, so the archive unpacks into one directory instead of over whatever
+# the user happens to be standing in. q2admin reads its .cfg files from the
+# mod directory itself, not a config/ subdirectory, so inside that directory
+# everything sits side by side ready to be copied across.
+#
+# The library is NOT stripped - with the bundled static dependencies that
+# leaves it around 8-10MB. Run "make strip" first for a smaller archive.
+# config/example.cfg is included when it has been generated ("make
+# example-cfg"); it is not in the repo.
+RELEASEDIR ?= release-$(CPU)
+RELEASENAME := q2admin-r$(VER)-$(CPU)
+RELEASESTAGE := $(RELEASEDIR)/$(RELEASENAME)
+CONFIGS := $(wildcard config/*.cfg)
+
+ifdef CONFIG_WINDOWS
+    RELEASEARCHIVE := $(RELEASEDIR)/$(RELEASENAME).zip
+else
+    RELEASEARCHIVE := $(RELEASEDIR)/$(RELEASENAME).tar.gz
+endif
+
+release: $(RELEASEARCHIVE)
+
+$(RELEASEARCHIVE): $(OUTPUT) $(CONFIGS)
+	$(E) [STAGE] $(RELEASESTAGE)
+	$(Q)$(RM) -r $(RELEASESTAGE)
+	$(Q)mkdir -p $(RELEASESTAGE)
+	$(Q)cp $(OUTPUT) $(RELEASESTAGE)/
+	$(Q)cp $(CONFIGS) $(RELEASESTAGE)/
+	$(E) [PACK] $@
+	$(Q)$(RM) $@
+ifdef CONFIG_WINDOWS
+	$(Q)cd $(RELEASEDIR) && zip -q -r $(RELEASENAME).zip $(RELEASENAME)
+else
+	$(Q)tar -czf $@ -C $(RELEASEDIR) $(RELEASENAME)
+endif
+	$(Q)$(RM) -r $(RELEASESTAGE)
 
 # The Cloud Admin onboarding wizard. Links the bundled OpenSSL and libcurl
 # through $(CFLAGS)/$(LIBS) rather than whatever the build host has: macOS

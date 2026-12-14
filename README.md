@@ -1785,7 +1785,14 @@ Useful targets:
 
 - `make` builds the library.
 - `make strip` strips debug symbols from it.
-- `make clean` deletes the build directory for the current architecture.
+- `make release` builds the library and packs it, with every `config/*.cfg`,
+  into `release-<cpu>/q2admin-r<revision>~<commit>-<cpu>.tar.gz` (`.zip` for
+  the Windows build). The archive holds one directory of the same name, so it
+  unpacks tidily; the files inside it sit side by side the way q2admin expects
+  to find them in the mod directory. The library is not stripped, so run
+  `make strip` first if you want a smaller archive.
+- `make clean` deletes the build and release directories for the current
+  architecture.
 - `make cloudsetup` builds `build-<cpu>/cloudsetup`, a wizard that generates
   the Cloud Admin key pair, fetches the Cloud Admin server's public key and
   writes a filled-in `q2a_cloud.cfg`. Pass `--no-tls-check` to download that
