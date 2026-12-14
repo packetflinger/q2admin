@@ -3231,7 +3231,11 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
             proxyinfo[client].charindex++;
 
             // check if it's a NITRO2 proxy client and skip the test for the '.' or ',' characters.
-            while ((proxy_bwproxy == 2 || proxy_nitro2 == 2 || (proxyinfo[client].clientcommand & CCMD_NITRO2PROXY)) &&
+            // The index bound has to be tested first: without it this walks off
+            // the end of testchars[] and only stops because the array happens to
+            // be a string literal, so index testcharslength lands on its NUL.
+            while (proxyinfo[client].charindex < testcharslength &&
+                    (proxy_bwproxy == 2 || proxy_nitro2 == 2 || (proxyinfo[client].clientcommand & CCMD_NITRO2PROXY)) &&
                     (testchars[proxyinfo[client].charindex] == '.' || testchars[proxyinfo[client].charindex] == ',')) {
                 proxyinfo[client].charindex++;
             }
