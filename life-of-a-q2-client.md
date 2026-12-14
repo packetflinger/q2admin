@@ -797,7 +797,8 @@ With `checkvarcmds_enable` on and rules in `q2a_cvar.cfg`, each run of
 1. Stuffs `<random20> $<cvar>` for the **next** rule in the list, cycling
    through the list.
 2. Sets a 5-second deadline.
-3. Queues itself again for `checkvar_poll_time` later.
+3. Queues itself again for `checkvar_poll_time` later (minimum 6 seconds, so
+   the next probe can't replace an unexpired deadline).
 
 When the answer arrives:
 

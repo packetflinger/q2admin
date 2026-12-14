@@ -23,6 +23,32 @@ int checkvar_poll_time = 60;
 int maxcheckvars = 0;
 
 /**
+ * Set the polling interval from the config file, refusing anything short
+ * enough to stop the unanswered-probe check firing (see
+ * CHECKVAR_MIN_POLL_TIME). Mirrors clientsidetimeoutInit().
+ */
+void checkvar_poll_timeInit(char *arg) {
+    checkvar_poll_time = q2a_atoi(arg);
+    if (checkvar_poll_time < CHECKVAR_MIN_POLL_TIME) {
+        checkvar_poll_time = CHECKVAR_MIN_POLL_TIME;
+    }
+}
+
+/**
+ * The console half of the above, which also reports the value back so an
+ * admin who asked for something below the floor can see what they got.
+ */
+void checkvar_poll_timeRun(int startarg, edict_t *ent, int client) {
+    if (gi.argc() > startarg) {
+        checkvar_poll_time = q2a_atoi(gi.argv(startarg));
+        if (checkvar_poll_time < CHECKVAR_MIN_POLL_TIME) {
+            checkvar_poll_time = CHECKVAR_MIN_POLL_TIME;
+        }
+    }
+    gi.cprintf(ent, PRINT_HIGH, "checkvar_poll_time = %d\n", checkvar_poll_time);
+}
+
+/**
  * Read in the checkvar config from disk.
  */
 bool ReadCheckVarFile(char *checkvarname) {

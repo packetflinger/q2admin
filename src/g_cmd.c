@@ -176,6 +176,8 @@ q2acmd_t q2aCommands[] = {
         CMDTYPE_NUMBER,
         &checkvar_poll_time,
         false,
+        checkvar_poll_timeRun,
+        checkvar_poll_timeInit,
     },
     {
         "clearlogfile",

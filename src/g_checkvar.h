@@ -25,6 +25,16 @@
 #define CV_CONSTANT     0
 #define CV_RANGE        1
 
+// Each variable in the list gets its own deadline slot, and polling walks the
+// list one variable per interval, so a given slot is re-armed every
+// maxcheckvars * checkvar_poll_time seconds. Re-arming it overwrites a
+// deadline that hasn't expired yet, so with an interval no longer than
+// PROBE_DEADLINE the unanswered-probe check can never fire at all - a
+// single-variable list and checkvar_poll_time 2 silently switched it off.
+// One variable is the worst case, so the floor only has to beat the deadline
+// by enough for checkClientDeadlines() to get a look in.
+#define CHECKVAR_MIN_POLL_TIME  ((int) (PROBE_DEADLINE + 1.0f))
+
 typedef struct {
     char variablename[50];
     char value[50];
@@ -33,6 +43,8 @@ typedef struct {
 } checkvar_t;
 
 void checkvarcmdRun(int startarg, edict_t *ent, int client);
+void checkvar_poll_timeInit(char *arg);
+void checkvar_poll_timeRun(int startarg, edict_t *ent, int client);
 void checkvarDelRun(int startarg, edict_t *ent, int client);
 void checkVariableTest(edict_t *ent, int client, int idx);
 void checkVariableValid(edict_t *ent, int client, char *value);

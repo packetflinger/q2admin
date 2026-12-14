@@ -694,7 +694,10 @@ tricks, or modified `cl_pitchspeed` for faster turning.
 **How it works.** Each variable in `q2a_cvar.cfg` is polled from every player
 in turn, one variable every `checkvar_poll_time` seconds. `CT` entries must
 have an exact value and `RG` entries must be within a range. A player who is
-out of bounds has the correct value forced onto them.
+out of bounds has the correct value forced onto them. A player who doesn't
+answer within 5 seconds gets the `checkvar-probe` signal, which is why
+`checkvar_poll_time` has a floor of 6 seconds - poll any faster and the next
+probe replaces the deadline before the unanswered one can be noticed.
 
 Separately, q2admin can enforce `cl_maxfps` (`maxfps` and `minfps`) and
 `rate` (`maxrate` and `minrate`) limits, and can watch for changes to
@@ -1064,7 +1067,7 @@ quoted text; **triple** is `"<count> <seconds> <silence>"` (or
 | `chatfloodprotect` | triple | disable | Chat flood limit. A silence of 0 kicks the player. |
 | `chatfloodprotectmsg` | string | `%s is making too much noise.` | Message broadcast when someone chat-floods. `%s` is the player's name. |
 | `checkclientipaddress` | bool | yes | Reject players whose IP address can't be determined. |
-| `checkvar_poll_time` | number | 60 | Seconds between client variable checks for each player. |
+| `checkvar_poll_time` | number | 60 | Seconds between client variable checks for each player. Values below 6 are raised to 6. |
 | `checkvarcmds_enable` | bool | yes | Enforce the rules in `q2a_cvar.cfg`. |
 | `cl_anglespeedkey_display` | bool | yes | Announce `cl_anglespeedkey` changes. |
 | `cl_anglespeedkey_enable` | bool | no | Watch for `cl_anglespeedkey` changes. |
