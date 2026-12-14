@@ -41,10 +41,10 @@ typedef struct {
  * The "#e" value on an LT_ZBOT log line: which check decided the client was
  * cheating.
  *
- * All negative, because the same field carries the zbot test-string index
- * (0 and up) while nothing has been decided yet - proxyinfo_t.charindex is
- * both, which is why the detections store their reason there and the log
- * call just passes it along.
+ * All negative, so they can't be confused with the value the two timeout
+ * verdicts pass instead: proxyinfo_t.charindex, the index the zbot test
+ * string had got to, which says how far the client got rather than what
+ * decided against them.
  *
  * The numbers are what has always been written to logs, so they are kept
  * as they are rather than tidied into a run; ZR_USERINFO_SKON really does

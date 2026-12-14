@@ -172,7 +172,7 @@ extern bool track_enable;
 extern int track_tight_deg;
 extern int track_min_motion_deg;
 
-void serverLogZBot(edict_t *ent, int client);
+void serverLogZBot(edict_t *ent, int client, int reason);
 void ClientThink(edict_t *ent, usercmd_t *ucmd);
 void G_RunFrame(void);
 void Pmove_internal(pmove_t *pmove);

@@ -112,13 +112,20 @@ bool checkImpulse(byte impulse) {
  *         QCMD_LOGZBOT handler looks its own edict back up), kept for
  *         signature consistency with callers that already have it handy.
  * client: the detected client's index.
+ * reason: what to write as the log line's "#e" - normally one of the
+ *         negative zbotreason_t codes, or proxyinfo_t.charindex from the
+ *         two callers whose verdict is "the test timed out at index N".
+ *         It rides along in the queue entry rather than in player state
+ *         because the handler that logs it is the only thing that wants
+ *         it; charindex used to carry it, and a negative left sitting
+ *         there was read back as a test-string index.
  *
  * Called from every zbot/proxy detection path: the QCMD_* detection
  * state machine in G_RunFrame() (g_main.c) and the admin-triggered zbot
  * checks in g_cmd.c.
  */
-void serverLogZBot(edict_t *ent, int client) {
-    addCmdQueue(client, QCMD_LOGZBOT, 0, 0, 0);
+void serverLogZBot(edict_t *ent, int client, int reason) {
+    addCmdQueue(client, QCMD_LOGZBOT, 0, reason, 0);
 
     if (customServerCmd[0]) {
         // copy string across to buffer, replacing %c with client number

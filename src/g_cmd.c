@@ -2891,11 +2891,9 @@ bool sayGroupCmd(edict_t *ent, int client, char *args) {
  * The pending QCMD_TESTRATBOT2/QCMD_ZPROXYCHECK2 commands are dropped
  * and their flags cleared because those probes exist to answer a
  * question that's now settled; leaving them queued would later fire as
- * "client failed to respond" against a client already judged. charindex
- * is set to -6, which is this module's convention of reusing that field
- * as a detection-reason code for the log (see its comment in
- * proxyinfo_t) - the sibling detectors use their own distinct negative
- * values.
+ * "client failed to respond" against a client already judged. The -6 the
+ * log line carries is ZR_PROXY; the sibling detectors pass their own
+ * distinct codes.
  *
  * The announcement is repeated numofdisplays times deliberately: it's
  * meant to stay visible in players' consoles rather than scroll away
@@ -2917,10 +2915,9 @@ bool sayGroupCmd(edict_t *ent, int client, char *args) {
  * evaluates that client's score.
  */
 void proxyDetected(edict_t *ent, int client) {
-    proxyinfo[client].charindex = ZR_PROXY;
     removeClientCommand(client, QCMD_TESTRATBOT2);
     removeClientCommand(client, QCMD_ZPROXYCHECK2);
-    serverLogZBot(ent, client);
+    serverLogZBot(ent, client, ZR_PROXY);
 
     proxyinfo[client].clientcommand &= ~(CCMD_RATBOTDETECT | CCMD_ZPROXYCHECK2);
     proxyinfo[client].clientcommand |= CCMD_PROBINGDONE;
@@ -2954,10 +2951,9 @@ void proxyDetected(edict_t *ent, int client) {
  * The pending QCMD_TESTRATBOT2/QCMD_ZPROXYCHECK2 commands are dropped
  * and their flags cleared because those probes exist to answer a
  * question that's now settled; leaving them queued would later fire as
- * "client failed to respond" against a client already judged. charindex
- * is set to -3, this module's convention of reusing that field as a
- * detection-reason code for the log (see its comment in proxyinfo_t),
- * distinct from the values the sibling detectors use.
+ * "client failed to respond" against a client already judged. The -3 the
+ * log line carries is ZR_RATBOT, distinct from the codes the sibling
+ * detectors pass.
  *
  * The announcement is repeated numofdisplays times deliberately, so it
  * stays visible in players' consoles rather than scrolling away.
@@ -2977,10 +2973,9 @@ void proxyDetected(edict_t *ent, int client) {
  * else evaluates that client's score.
  */
 void ratbotDetected(edict_t *ent, int client) {
-    proxyinfo[client].charindex = ZR_RATBOT;
     removeClientCommand(client, QCMD_TESTRATBOT2);
     removeClientCommand(client, QCMD_ZPROXYCHECK2);
-    serverLogZBot(ent, client);
+    serverLogZBot(ent, client, ZR_RATBOT);
 
     proxyinfo[client].clientcommand &= ~(CCMD_RATBOTDETECT | CCMD_ZPROXYCHECK2);
     proxyinfo[client].clientcommand |= CCMD_PROBINGDONE;
@@ -3015,10 +3010,9 @@ void ratbotDetected(edict_t *ent, int client) {
  * The pending QCMD_TESTRATBOT2/QCMD_ZPROXYCHECK2 commands are dropped
  * and their flags cleared because those probes exist to answer a
  * question that's now settled; leaving them queued would later fire as
- * "client failed to respond" against a client already judged. charindex
- * is set to -5, this module's convention of reusing that field as a
- * detection-reason code for the log (see its comment in proxyinfo_t),
- * distinct from the values the sibling detectors use.
+ * "client failed to respond" against a client already judged. The -5 the
+ * log line carries is ZR_TIMESCALE, distinct from the codes the sibling
+ * detectors pass.
  *
  * Unlike its siblings this announces with timescaleuserdisplay rather
  * than the generic zbot text, so players are told what was actually
@@ -3041,10 +3035,9 @@ void ratbotDetected(edict_t *ent, int client) {
  * else evaluates that client's score.
  */
 void timescaleDetected(edict_t *ent, int client) {
-    proxyinfo[client].charindex = ZR_TIMESCALE;
     removeClientCommand(client, QCMD_TESTRATBOT2);
     removeClientCommand(client, QCMD_ZPROXYCHECK2);
-    serverLogZBot(ent, client);
+    serverLogZBot(ent, client, ZR_TIMESCALE);
 
     proxyinfo[client].clientcommand &= ~(CCMD_RATBOTDETECT | CCMD_ZPROXYCHECK2);
     proxyinfo[client].clientcommand |= CCMD_PROBINGDONE;
@@ -3118,7 +3111,6 @@ void timescaleDetected(edict_t *ent, int client) {
 void hackDetected(edict_t *ent, int client, unsigned int signal) {
     proxyinfo_t *pi = &proxyinfo[client];
 
-    pi->charindex = ZR_HACK;
     removeClientCommand(client, QCMD_TESTRATBOT2);
     removeClientCommand(client, QCMD_ZPROXYCHECK2);
     removeClientCommand(client, QCMD_TESTALIASCMD2);
@@ -3267,7 +3259,8 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
                 return false;
             }
 
-            serverLogZBot(ent, client);
+            // Out of retries on the console test, so log where it got to.
+            serverLogZBot(ent, client, proxyinfo[client].charindex);
 
             removeClientCommand(client, QCMD_ZPROXYCHECK2);
             addCmdQueue(client, QCMD_CLEAR, 0, 0, 0);

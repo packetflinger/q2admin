@@ -123,7 +123,7 @@ typedef struct {
     int maxCmds;                    // current command count
     unsigned long clientcommand;    // internal proxy commands
     char teststr[9];
-    int charindex;                  // teststr index AND cheat type for logging
+    int charindex;                  // teststr index, never negative
     int logfilenum;                 // for displaying log files
     char buffer[256];               // log buffer
     byte impulse;                   // player's ucmd->impulse

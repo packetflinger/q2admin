@@ -268,11 +268,10 @@ void G_RunFrame(void) {
 
                     if (startupAttemptsUsed(client)) {
                         if (zbotdetect) {
-                            serverLogZBot(ent, client);
+                            serverLogZBot(ent, client, ZR_STARTUP_NOREPLY);
                             proxyinfo[client].clientcommand &= ~CCMD_STARTUPTEST;
                             proxyinfo[client].clientcommand |= (CCMD_PROBINGDONE | CCMD_ZPROXYCHECK2);
                             addCmdQueue(client, QCMD_ZPROXYCHECK2, 1, IW_STARTUP, 0);
-                            proxyinfo[client].charindex = ZR_STARTUP_NOREPLY;
                             logEvent(LT_INTERNALWARN, client, ent, "Startup Init Fail", IW_STARTUPFAIL, 0.0, true);
                         }
                         break;
@@ -381,11 +380,10 @@ void G_RunFrame(void) {
 
                 if (startupAttemptsUsed(client)) {
                     if (zbotdetect) {
-                        serverLogZBot(ent, client);
+                        serverLogZBot(ent, client, ZR_STARTUP_NOREPLY2);
                         proxyinfo[client].clientcommand &= ~CCMD_STARTUPTEST;
                         proxyinfo[client].clientcommand |= (CCMD_PROBINGDONE | CCMD_ZPROXYCHECK2);
                         addCmdQueue(client, QCMD_ZPROXYCHECK2, 1, IW_STARTUPTEST, 0);
-                        proxyinfo[client].charindex = ZR_STARTUP_NOREPLY2;
                         logEvent(LT_INTERNALWARN, client, ent, "Startup Init Fail 2", IW_STARTUPFAIL, 0.0, true);
                     }
                     // Outside the zbotdetect check, matching QCMD_STARTUP
@@ -462,7 +460,9 @@ void G_RunFrame(void) {
                         break;
                     }
 
-                    serverLogZBot(ent, client);
+                    // The console test ran out of retries, so what the log
+                    // wants is how far it got, not a reason code.
+                    serverLogZBot(ent, client, proxyinfo[client].charindex);
                 }
 
                 proxyinfo[client].clientcommand &= ~CCMD_ZPROXYCHECK2;
@@ -535,8 +535,7 @@ void G_RunFrame(void) {
                         break;
                     }
 
-                    proxyinfo[client].charindex = ZR_RATBOT_NAME;
-                    serverLogZBot(ent, client);
+                    serverLogZBot(ent, client, ZR_RATBOT_NAME);
                 }
 
                 proxyinfo[client].clientcommand &= ~CCMD_RATBOTDETECTNAME;
@@ -578,7 +577,11 @@ void G_RunFrame(void) {
             } else if (command == QCMD_DISPLOGEVENTLIST) {
                 displayLogEventListCont(ent, client, data, false);
             } else if (command == QCMD_LOGZBOT) {
-                logEvent(LT_ZBOT, client, ent, NULL, proxyinfo[client].charindex, 0.0, false);
+                // serverLogZBot() put the reason in the queue entry. The cast
+                // is the round trip back out of addCmdQueue()'s unsigned long
+                // data slot, which the negative zbotreason_t codes go in
+                // through.
+                logEvent(LT_ZBOT, client, ent, NULL, (int) data, 0.0, false);
             } else if (command == QCMD_LOGZBOTIMPULSE) {
                 int idx = proxyinfo[client].impulse - 169;
                 if (0 <= idx && idx <= 7) {
