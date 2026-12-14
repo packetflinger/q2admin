@@ -345,7 +345,6 @@ enum _commands {
 #define IW_FLOODSETUPLOAD       13
 #define IW_SPAWNSETUPLOAD       14
 #define IW_VOTESETUPLOAD        15
-#define IW_ZBCHECK              16
 #define IW_DISABLESETUPLOAD     17
 #define IW_CHECKVARSETUPLOAD    18
 #define IW_INVALIDIPADDRESS     19
