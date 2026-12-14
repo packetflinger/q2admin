@@ -329,11 +329,6 @@ q2acmd_t q2aCommands[] = {
         cloud_config.uuid,
         false,
     },
-    // After the other cloud_* entries, not next to "cloud": doServerCommand()
-    // walks this table in order and takes the first name the typed text is a
-    // prefix of, so putting these earlier would change what the existing
-    // abbreviations resolve to. "cloud" has to stay ahead of all of them for
-    // "!cloud" itself to keep working.
     {
         "cloud_connect",
         CMDCTX_SERVERCONSOLE,
