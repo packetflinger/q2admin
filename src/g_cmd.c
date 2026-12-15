@@ -1863,6 +1863,10 @@ q2acmd_t q2aCommands[] = {
 
 char mutedText[8192] = "";
 
+// Set while the mod runs a server console command (ServerCommand()), so
+// dprintf_internal() knows its output answers that command.
+static bool inServerCommand;
+
 /**
  * dprintf is for printf-style formatted debug printing to the server console.
  *
@@ -1938,6 +1942,11 @@ void dprintf_internal(char *fmt, ...) {
         }
     }
     gi.dprintf("%s", cbuffer);
+    // the cloud console sends commands like "sv ..." and should see their
+    // output; other debug prints would only be noise there
+    if (inServerCommand && clienti == -1) {
+        cloudPrint(PRINT_HIGH, cbuffer);
+    }
     if (clienti != -1 && (floodinfo.chatFloodProtect || proxyinfo[clienti].floodinfo.chatFloodProtect)) {
         if (checkForFlood(clienti)) {
             return;
@@ -3901,7 +3910,9 @@ void ServerCommand(void) {
 
     if (doServerCommand()) {
         profile_start(2);
+        inServerCommand = true;
         ge_mod->ServerCommand();
+        inServerCommand = false;
         profile_stop(2, "mod->ServerCommand", 0, NULL);
 
         G_MergeEdicts();
