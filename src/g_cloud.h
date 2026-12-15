@@ -353,6 +353,7 @@ void        cloudWriteData(const void *data, size_t length);
 uint16_t    getport(void);
 
 void        cloudPrint(uint8_t level, char *text);
+void        cloudEchoCvar(const char *cmd);
 void        cloudTeleport(uint8_t client_id, char *where);
 void        cloudFrag(uint8_t victim, uint8_t attacker);
 void        cloudPlayerUpdate(uint8_t cl, const char *ui);

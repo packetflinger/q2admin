@@ -1509,7 +1509,50 @@ void cloudParseCommand(void) {
     if (cloud.queue_in.overrun) {
         return;
     }
+    cloudEchoCvar(cmd);
     gi.AddCommandString(cmd);
+}
+
+/**
+ * Sends a cvar's value back to the backend when a console command is just
+ * that cvar's name. The engine answers that itself, but only on its own
+ * console, which the game library never sees, so this is how the web
+ * console shows it, like rcon would.
+ *
+ * cmd: the console command from the backend.
+ *
+ * Returns nothing.
+ *
+ * Called from cloudParseCommand().
+ */
+void cloudEchoCvar(const char *cmd) {
+    char name[128], reply[1024];
+    cvar_t *cv;
+    size_t len;
+
+    while (*cmd && isspace((unsigned char) *cmd)) {
+        cmd++;
+    }
+    len = strlen(cmd);
+    while (len && isspace((unsigned char) cmd[len - 1])) {
+        len--;
+    }
+    if (len == 0 || len >= sizeof(name)) {
+        return;
+    }
+    memcpy(name, cmd, len);
+    name[len] = 0;
+    // only a lone name is a query; anything else is a command or a set
+    if (strpbrk(name, " \t;\"")) {
+        return;
+    }
+    // a NULL value only looks the cvar up, it never creates one
+    cv = gi.cvar(name, NULL, 0);
+    if (!cv) {
+        return;
+    }
+    Q_snprintf(reply, sizeof(reply), "\"%s\" is \"%s\"\n", cv->name, cv->string);
+    cloudPrint(PRINT_HIGH, reply);
 }
 
 /**

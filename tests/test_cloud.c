@@ -174,6 +174,46 @@ static void test_signal_message(void) {
     disconnect_pair();
 }
 
+/**
+ * Stands in for gi.cvar(): knows one cvar, and like the engine returns
+ * NULL for an unknown name when no value is given.
+ */
+static cvar_t stub_timelimit = {.name = "timelimit", .string = "20"};
+static cvar_t *stub_cvar(char *name, char *value, int flags) {
+    (void) value;
+    (void) flags;
+    return strcmp(name, "timelimit") == 0 ? &stub_timelimit : NULL;
+}
+
+static void test_cvar_echo(void) {
+    byte got[256];
+    const char want[] = "\"timelimit\" is \"20\"\n";
+    size_t n;
+
+    connect_pair(CLOUD_STATE_TRUSTED);
+    cloud.flags = CFL_CHAT;
+    gi.cvar = stub_cvar;
+
+    SECTION("a lone cvar name gets its value");
+    cloudEchoCvar(" timelimit\n");
+    cloudSendMessages();
+    n = backend_recv(got, sizeof(got));
+    CHECK_INT(n, 4 + 1 + 1 + sizeof(want));
+    CHECK_INT(got[4], CMD_PRINT);
+    CHECK_INT(got[5], PRINT_HIGH);
+    CHECK(memcmp(got + 6, want, sizeof(want)) == 0);
+
+    SECTION("setting a cvar, or an unknown name, sends nothing");
+    cloudEchoCvar("timelimit 30\n");
+    cloudEchoCvar("status\n");
+    cloudEchoCvar("timelimit;quit\n");
+    cloudSendMessages();
+    CHECK_INT(backend_recv(got, sizeof(got)), 0);
+
+    gi.cvar = NULL;
+    disconnect_pair();
+}
+
 static void test_receive_frames(void) {
     byte pong[1] = { SCMD_PONG };
     byte frame[64];
@@ -487,6 +527,7 @@ int main(void) {
 
     test_send_frames();
     test_signal_message();
+    test_cvar_echo();
     test_receive_frames();
     test_gcm_vectors();
     test_encrypted_frames();
