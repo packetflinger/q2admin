@@ -265,7 +265,7 @@ void ClientThink(edict_t *ent, usercmd_t *ucmd) {
     if (lframenum > cl->msec.end_frame) {
         if (cl->show_fps) {
             if (cl->msec.total == 500) {
-                gi.cprintf(ent, PRINT_HIGH, "%3.2f fps\n", (float) cl->frames_count * 2);
+                cprintf_internal(ent, PRINT_HIGH, "%3.2f fps\n", (float) cl->frames_count * 2);
             }
         }
 
@@ -475,7 +475,7 @@ void PMOD_TimerCheck(int client) {
     proxyinfo[client].pmod = 0;
     proxyinfo[client].pver = 0;
     addCmdQueue(client, QCMD_PMODVERTIMEOUT_INGAME, 10, 0, 0);
-    gi.cprintf(ent, PRINT_HIGH, "q2admin: p_modified Standard Proxy Test\r\n");
+    cprintf_internal(ent, PRINT_HIGH, "q2admin: p_modified Standard Proxy Test\r\n");
 
     if (gl_driver_check & 1) {
         stuffPlayer(ent, "say Q2ADMIN_GL_DRIVER_CHECK $gl_driver / $vid_ref / $gl_mode\n");

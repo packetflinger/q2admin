@@ -283,7 +283,7 @@ void G_RunFrame(void) {
                 } else if ((command == QCMD_DISCONNECT) || (command == QCMD_KICK)) {
                     proxyinfo[client].clientcommand |= CCMD_KICKED;
                     logEvent(LT_CLIENTKICK, client, ent, str, 0, 0.0, true);
-                    gi.cprintf(ent, PRINT_HIGH, "You have been kicked %s\n", NAME(client));
+                    cprintf_internal(ent, PRINT_HIGH, "You have been kicked %s\n", NAME(client));
                     Q_snprintf(buffer, sizeof(buffer), "\nkick %d\n", client);
                     gi.AddCommandString(buffer);
                 } else if (command == QCMD_RECONNECT) {
@@ -331,7 +331,7 @@ void G_RunFrame(void) {
                     }
 
                     q2a_strncpy(buffer, va("%s\n", defaultreconnectmessage), sizeof(buffer)-1);
-                    gi.cprintf(ent, PRINT_HIGH, "%s", buffer);
+                    cprintf_internal(ent, PRINT_HIGH, "%s", buffer);
 
                     randomString(ReconnectString, 5);
                     randomString(rndConnectString, 5);
@@ -500,7 +500,7 @@ void G_RunFrame(void) {
                 }
             }
             else if (command == QCMD_TESTRATBOT) {
-                gi.cprintf(ent, PRINT_HIGH, "ratbot Detect Test ( %s )\r\n", "rbkck &%trf .disconnect");
+                cprintf_internal(ent, PRINT_HIGH, "ratbot Detect Test ( %s )\r\n", "rbkck &%trf .disconnect");
                 addCmdQueue(client, QCMD_TESTRATBOT2, clientsidetimeout, 0, 0);
                 proxyinfo[client].clientcommand |= CCMD_RATBOTDETECT;
                 addCmdQueue(client, QCMD_TESTRATBOT3, 2, 0, 0);
@@ -678,8 +678,8 @@ void G_RunFrame(void) {
                 Q_snprintf(buffer, sizeof(buffer), "skin \"%s\"\n", proxyinfo[client].userinfo.skin);
                 stuffPlayer(ent, buffer);
             } else if (command == QCMD_BAN) {
-                gi.cprintf(NULL, PRINT_HIGH, "%s: %s\n", NAME(client), proxyinfo[client].buffer);
-                gi.cprintf(ent, PRINT_HIGH, "%s: %s\n", NAME(client), proxyinfo[client].buffer);
+                cprintf_internal(NULL, PRINT_HIGH, "%s: %s\n", NAME(client), proxyinfo[client].buffer);
+                cprintf_internal(ent, PRINT_HIGH, "%s: %s\n", NAME(client), proxyinfo[client].buffer);
                 logEvent(LT_INTERNALWARN, client, ent, "a queued ban came due (QCMD_BAN)", 0, 0.0, true);
                 addCmdQueue(client, QCMD_DISCONNECT, 1, 0, proxyinfo[client].buffer);
             } else if (command == QCMD_DISPCHATBANS) {
@@ -826,10 +826,10 @@ void G_RunFrame(void) {
                 if (data > 0) {
                     proxyinfo[client].freeze.thaw = ltime + data;
                 }
-                gi.cprintf(proxyinfo[client].ent, PRINT_HIGH, "%s", str);
+                cprintf_internal(proxyinfo[client].ent, PRINT_HIGH, "%s", str);
             } else if (command == QCMD_UNFREEZEPLAYER) {
                 q2a_memset(&proxyinfo[client].freeze, 0, sizeof(freeze_t));
-                gi.cprintf(proxyinfo[client].ent, PRINT_HIGH, "%s", str);
+                cprintf_internal(proxyinfo[client].ent, PRINT_HIGH, "%s", str);
             }
 
             if (enforce_deadlines) {
@@ -991,7 +991,7 @@ q_exported game_export_t *GetGameAPI(game_import_t *import) {
 
     hdll = LoadLibrary(dllname);
     if (hdll == NULL) {
-        gi.cprintf(NULL, PRINT_HIGH, "Unable to load %s, trying from baseq2 directory\n", dllname);
+        cprintf_internal(NULL, PRINT_HIGH, "Unable to load %s, trying from baseq2 directory\n", dllname);
         Q_snprintf(dllname, sizeof(dllname), "baseq2/%s", gamelib->string);
 
         hdll = LoadLibrary(dllname);
@@ -1013,7 +1013,7 @@ q_exported game_export_t *GetGameAPI(game_import_t *import) {
 
     hdll = dlopen(dllname, loadtype);
     if (hdll == NULL) {
-        gi.cprintf(NULL, PRINT_HIGH, "Unable to load %s, trying from baseq2 directory\n", dllname);
+        cprintf_internal(NULL, PRINT_HIGH, "Unable to load %s, trying from baseq2 directory\n", dllname);
         Q_snprintf(dllname, sizeof(dllname), "baseq2/%s", gamelib->string);
 
         hdll = dlopen(dllname, loadtype);
@@ -1031,7 +1031,7 @@ q_exported game_export_t *GetGameAPI(game_import_t *import) {
     }
 #endif
 
-    gi.cprintf(NULL, PRINT_HIGH, "Q2Admin %s -> %s\n", version, dllname);
+    cprintf_internal(NULL, PRINT_HIGH, "Q2Admin %s -> %s\n", version, dllname);
 
     ge_mod = (*getapi)(import);
     dllloaded = true;

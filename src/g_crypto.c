@@ -50,13 +50,13 @@ bool cryptoLoadKeys(void) {
     // overflowing if those ever grow.
     char path[sizeof(moddir) + sizeof(cloud_config.private) + 1];
 
-    gi.cprintf(NULL, PRINT_HIGH, "[cloud] loading encryption keys...");
+    cprintf_internal(NULL, PRINT_HIGH, "[cloud] loading encryption keys...");
 
     // first load our private key
     Q_snprintf(path, sizeof(path), "%s/%s", moddir, cloud_config.private);
     fp = fopen(path, "rb");
     if (!fp) {
-        gi.cprintf(NULL, PRINT_HIGH, "failed, %s not found\n", path);
+        cprintf_internal(NULL, PRINT_HIGH, "failed, %s not found\n", path);
         return false;
     }
 
@@ -64,7 +64,7 @@ bool cryptoLoadKeys(void) {
     fclose(fp);
 
     if (!c->private_key) {
-        gi.cprintf(NULL, PRINT_HIGH, "failed, problems with your private key: %s\n", path);
+        cprintf_internal(NULL, PRINT_HIGH, "failed, problems with your private key: %s\n", path);
         return false;
     }
 
@@ -72,7 +72,7 @@ bool cryptoLoadKeys(void) {
     Q_snprintf(path, sizeof(path), "%s/%s", moddir, cloud_config.public);
     fp = fopen(path, "rb");
     if (!fp) {
-        gi.cprintf(NULL, PRINT_HIGH, "failed, %s not found\n", path);
+        cprintf_internal(NULL, PRINT_HIGH, "failed, %s not found\n", path);
         EVP_PKEY_free(c->private_key);
         return false;
     }
@@ -82,7 +82,7 @@ bool cryptoLoadKeys(void) {
     fclose(fp);
 
     if (!c->public_key) {
-        gi.cprintf(NULL, PRINT_HIGH, "failed, problems with your public key: %s\n", path);
+        cprintf_internal(NULL, PRINT_HIGH, "failed, problems with your public key: %s\n", path);
         EVP_PKEY_free(c->private_key);
         return false;
     }
@@ -91,7 +91,7 @@ bool cryptoLoadKeys(void) {
     Q_snprintf(path, sizeof(path), "%s/%s", moddir, cloud_config.serverkey);
     fp = fopen(path, "rb");
     if (!fp) {
-        gi.cprintf(NULL, PRINT_HIGH, "failed, %s not found\n", path);
+        cprintf_internal(NULL, PRINT_HIGH, "failed, %s not found\n", path);
         EVP_PKEY_free(c->private_key);
         EVP_PKEY_free(c->public_key);
         return false;
@@ -101,13 +101,13 @@ bool cryptoLoadKeys(void) {
     fclose(fp);
 
     if (!c->server_key) {
-        gi.cprintf(NULL, PRINT_HIGH, "failed, problems with the q2admin server's public key\n");
+        cprintf_internal(NULL, PRINT_HIGH, "failed, problems with the q2admin server's public key\n");
         EVP_PKEY_free(c->private_key);
         EVP_PKEY_free(c->public_key);
         return false;
     }
 
-    gi.cprintf(NULL, PRINT_HIGH, "OK\n");
+    cprintf_internal(NULL, PRINT_HIGH, "OK\n");
     return true;
 }
 

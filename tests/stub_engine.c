@@ -200,6 +200,23 @@ static void stub_dprintf(char *fmt, ...) {
     va_end(ap);
 }
 
+/**
+ * q2admin's own console output goes through cprintf_internal() rather than
+ * gi.cprintf(), so that a "sv !..." command's answer reaches the Cloud Admin
+ * console as well as the server's. The real one lives in g_cmd.c, which the
+ * tests don't link; for the non-chat output the tested code produces it comes
+ * down to a plain forward, which is what this does.
+ */
+void cprintf_internal(edict_t *ent, int printlevel, char *fmt, ...) {
+    char text[8192];
+    va_list args;
+
+    va_start(args, fmt);
+    vsnprintf(text, sizeof(text), fmt, args);
+    va_end(args);
+    gi.cprintf(ent, printlevel, "%s", text);
+}
+
 static void stub_cprintf(edict_t *ent, int level, char *fmt, ...) {
     va_list ap;
     (void)ent;

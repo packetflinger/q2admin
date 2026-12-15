@@ -193,7 +193,7 @@ void readDisableLists(void) {
  */
 void reloadDisableFileRun(int startarg, edict_t *ent, int client) {
     readDisableLists();
-    gi.cprintf(ent, PRINT_HIGH, "Disabled commands reloaded.\n");
+    cprintf_internal(ent, PRINT_HIGH, "Disabled commands reloaded.\n");
 }
 
 /**
@@ -295,7 +295,7 @@ bool checkDisabledCommand(char *cmd) {
  */
 void listdisablesRun(int startarg, edict_t *ent, int client) {
     addCmdQueue(client, QCMD_DISPDISABLE, 0, 0, 0);
-    gi.cprintf(ent, PRINT_HIGH, "Start disbled-entities List:\n");
+    cprintf_internal(ent, PRINT_HIGH, "Start disbled-entities List:\n");
 }
 
 /**
@@ -326,19 +326,19 @@ void displayNextDisable(edict_t *ent, int client, long disablecmd) {
     if (disablecmd < maxdisable_cmds) {
         switch (disablecmds[disablecmd].type) {
             case DISABLE_SW:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld SW:\"%s\"\n", disablecmd + 1, disablecmds[disablecmd].disablecmd);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld SW:\"%s\"\n", disablecmd + 1, disablecmds[disablecmd].disablecmd);
                 break;
             case DISABLE_EX:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld EX:\"%s\"\n", disablecmd + 1, disablecmds[disablecmd].disablecmd);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld EX:\"%s\"\n", disablecmd + 1, disablecmds[disablecmd].disablecmd);
                 break;
             case DISABLE_RE:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld RE:\"%s\"\n", disablecmd + 1, disablecmds[disablecmd].disablecmd);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld RE:\"%s\"\n", disablecmd + 1, disablecmds[disablecmd].disablecmd);
                 break;
         }
         disablecmd++;
         addCmdQueue(client, QCMD_DISPDISABLE, 0, disablecmd, 0);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "End disbled-entities List\n");
+        cprintf_internal(ent, PRINT_HIGH, "End disbled-entities List\n");
     }
 }
 
@@ -371,11 +371,11 @@ void disablecmdRun(int startarg, edict_t *ent, int client) {
     int len;
 
     if (maxdisable_cmds >= DISABLE_MAXCMDS) {
-        gi.cprintf(ent, PRINT_HIGH, "Sorry, maximum number of disbled-entitie commands has been reached.\n");
+        cprintf_internal(ent, PRINT_HIGH, "Sorry, maximum number of disbled-entitie commands has been reached.\n");
         return;
     }
     if (gi.argc() <= startarg + 1) {
-        gi.cprintf(ent, PRINT_HIGH, DISABLECMD);
+        cprintf_internal(ent, PRINT_HIGH, DISABLECMD);
         return;
     }
 
@@ -387,13 +387,13 @@ void disablecmdRun(int startarg, edict_t *ent, int client) {
     } else if (Q_stricmp(cmd, "RE") == 0) {
         disablecmds[maxdisable_cmds].type = DISABLE_RE;
     } else {
-        gi.cprintf(ent, PRINT_HIGH, DISABLECMD);
+        cprintf_internal(ent, PRINT_HIGH, DISABLECMD);
         return;
     }
 
     cmd = gi.argv(startarg + 1);
     if (isBlank(cmd)) {
-        gi.cprintf(ent, PRINT_HIGH, DISABLECMD);
+        cprintf_internal(ent, PRINT_HIGH, DISABLECMD);
         return;
     }
 
@@ -408,7 +408,7 @@ void disablecmdRun(int startarg, edict_t *ent, int client) {
             G_Free(disablecmds[maxdisable_cmds].disablecmd);
 
             // malformed re...
-            gi.cprintf(ent, PRINT_HIGH, "Regular expression couldn't compile!\n");
+            cprintf_internal(ent, PRINT_HIGH, "Regular expression couldn't compile!\n");
             return;
         }
     } else {
@@ -417,13 +417,13 @@ void disablecmdRun(int startarg, edict_t *ent, int client) {
 
     switch (disablecmds[maxdisable_cmds].type) {
         case DISABLE_SW:
-            gi.cprintf(ent, PRINT_HIGH, "%4d SW:\"%s\" added\n", maxdisable_cmds + 1, disablecmds[maxdisable_cmds].disablecmd);
+            cprintf_internal(ent, PRINT_HIGH, "%4d SW:\"%s\" added\n", maxdisable_cmds + 1, disablecmds[maxdisable_cmds].disablecmd);
             break;
         case DISABLE_EX:
-            gi.cprintf(ent, PRINT_HIGH, "%4d EX:\"%s\" added\n", maxdisable_cmds + 1, disablecmds[maxdisable_cmds].disablecmd);
+            cprintf_internal(ent, PRINT_HIGH, "%4d EX:\"%s\" added\n", maxdisable_cmds + 1, disablecmds[maxdisable_cmds].disablecmd);
             break;
         case DISABLE_RE:
-            gi.cprintf(ent, PRINT_HIGH, "%4d RE:\"%s\" added\n", maxdisable_cmds + 1, disablecmds[maxdisable_cmds].disablecmd);
+            cprintf_internal(ent, PRINT_HIGH, "%4d RE:\"%s\" added\n", maxdisable_cmds + 1, disablecmds[maxdisable_cmds].disablecmd);
             break;
     }
     maxdisable_cmds++;
@@ -454,12 +454,12 @@ void disableDelRun(int startarg, edict_t *ent, int client) {
     int disable;
 
     if (gi.argc() <= startarg) {
-        gi.cprintf(ent, PRINT_HIGH, DISABLEDELCMD);
+        cprintf_internal(ent, PRINT_HIGH, DISABLEDELCMD);
         return;
     }
     disable = q2a_atoi(gi.argv(startarg));
     if (disable < 1 || disable > maxdisable_cmds) {
-        gi.cprintf(ent, PRINT_HIGH, DISABLEDELCMD);
+        cprintf_internal(ent, PRINT_HIGH, DISABLEDELCMD);
         return;
     }
     disable--;
@@ -468,5 +468,5 @@ void disableDelRun(int startarg, edict_t *ent, int client) {
         q2a_memmove((disablecmds + disable), (disablecmds + disable + 1), sizeof (disablecmd_t) * (maxdisable_cmds - disable));
     }
     maxdisable_cmds--;
-    gi.cprintf(ent, PRINT_HIGH, "Disbled command deleted\n");
+    cprintf_internal(ent, PRINT_HIGH, "Disbled command deleted\n");
 }

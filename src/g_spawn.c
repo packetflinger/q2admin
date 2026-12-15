@@ -259,7 +259,7 @@ void readSpawnLists(void) {
  */
 void reloadSpawnFileRun(int startarg, edict_t *ent, int client) {
     readSpawnLists();
-    gi.cprintf(ent, PRINT_HIGH, "Disbled entities reloaded.\n");
+    cprintf_internal(ent, PRINT_HIGH, "Disbled entities reloaded.\n");
 }
 
 /**
@@ -347,7 +347,7 @@ bool checkDisabledEntities(char *cp) {
  */
 void listspawnsRun(int startarg, edict_t *ent, int client) {
     addCmdQueue(client, QCMD_DISPSPAWN, 0, 0, 0);
-    gi.cprintf(ent, PRINT_HIGH, "Start disbled-entities List:\n");
+    cprintf_internal(ent, PRINT_HIGH, "Start disbled-entities List:\n");
 }
 
 /**
@@ -375,19 +375,19 @@ void displayNextSpawn(edict_t *ent, int client, long spawncmd) {
     if (spawncmd < maxspawn_cmds) {
         switch (spawncmds[spawncmd].type) {
             case SPAWN_SW:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld SW:\"%s\"\n", spawncmd + 1, spawncmds[spawncmd].spawncmd);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld SW:\"%s\"\n", spawncmd + 1, spawncmds[spawncmd].spawncmd);
                 break;
             case SPAWN_EX:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld EX:\"%s\"\n", spawncmd + 1, spawncmds[spawncmd].spawncmd);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld EX:\"%s\"\n", spawncmd + 1, spawncmds[spawncmd].spawncmd);
                 break;
             case SPAWN_RE:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld RE:\"%s\"\n", spawncmd + 1, spawncmds[spawncmd].spawncmd);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld RE:\"%s\"\n", spawncmd + 1, spawncmds[spawncmd].spawncmd);
                 break;
         }
         spawncmd++;
         addCmdQueue(client, QCMD_DISPSPAWN, 0, spawncmd, 0);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "End disbled-entities List\n");
+        cprintf_internal(ent, PRINT_HIGH, "End disbled-entities List\n");
     }
 }
 
@@ -422,12 +422,12 @@ void spawncmdRun(int startarg, edict_t *ent, int client) {
     int len;
 
     if (maxspawn_cmds >= SPAWN_MAXCMDS) {
-        gi.cprintf(ent, PRINT_HIGH, "Sorry, maximum number of disbled-entitie commands has been reached.\n");
+        cprintf_internal(ent, PRINT_HIGH, "Sorry, maximum number of disbled-entitie commands has been reached.\n");
         return;
     }
 
     if (gi.argc() <= startarg + 1) {
-        gi.cprintf(ent, PRINT_HIGH, SPAWNCMD);
+        cprintf_internal(ent, PRINT_HIGH, SPAWNCMD);
         return;
     }
 
@@ -439,7 +439,7 @@ void spawncmdRun(int startarg, edict_t *ent, int client) {
     } else if (Q_stricmp(cmd, "RE") == 0) {
         spawncmds[maxspawn_cmds].type = SPAWN_RE;
     } else {
-        gi.cprintf(ent, PRINT_HIGH, SPAWNCMD);
+        cprintf_internal(ent, PRINT_HIGH, SPAWNCMD);
         return;
     }
 
@@ -447,7 +447,7 @@ void spawncmdRun(int startarg, edict_t *ent, int client) {
     cmd = gi.argv(startarg + 1);
 
     if (isBlank(cmd)) {
-        gi.cprintf(ent, PRINT_HIGH, SPAWNCMD);
+        cprintf_internal(ent, PRINT_HIGH, SPAWNCMD);
         return;
     }
 
@@ -463,7 +463,7 @@ void spawncmdRun(int startarg, edict_t *ent, int client) {
             G_Free(spawncmds[maxspawn_cmds].spawncmd);
 
             // malformed re...
-            gi.cprintf(ent, PRINT_HIGH, "Regular expression couldn't compile!\n");
+            cprintf_internal(ent, PRINT_HIGH, "Regular expression couldn't compile!\n");
             return;
         }
     } else {
@@ -472,13 +472,13 @@ void spawncmdRun(int startarg, edict_t *ent, int client) {
 
     switch (spawncmds[maxspawn_cmds].type) {
         case SPAWN_SW:
-            gi.cprintf(ent, PRINT_HIGH, "%4d SW:\"%s\" added\n", maxspawn_cmds + 1, spawncmds[maxspawn_cmds].spawncmd);
+            cprintf_internal(ent, PRINT_HIGH, "%4d SW:\"%s\" added\n", maxspawn_cmds + 1, spawncmds[maxspawn_cmds].spawncmd);
             break;
         case SPAWN_EX:
-            gi.cprintf(ent, PRINT_HIGH, "%4d EX:\"%s\" added\n", maxspawn_cmds + 1, spawncmds[maxspawn_cmds].spawncmd);
+            cprintf_internal(ent, PRINT_HIGH, "%4d EX:\"%s\" added\n", maxspawn_cmds + 1, spawncmds[maxspawn_cmds].spawncmd);
             break;
         case SPAWN_RE:
-            gi.cprintf(ent, PRINT_HIGH, "%4d RE:\"%s\" added\n", maxspawn_cmds + 1, spawncmds[maxspawn_cmds].spawncmd);
+            cprintf_internal(ent, PRINT_HIGH, "%4d RE:\"%s\" added\n", maxspawn_cmds + 1, spawncmds[maxspawn_cmds].spawncmd);
             break;
     }
     maxspawn_cmds++;
@@ -508,14 +508,14 @@ void spawnDelRun(int startarg, edict_t *ent, int client) {
     int spawn;
 
     if (gi.argc() <= startarg) {
-        gi.cprintf(ent, PRINT_HIGH, SPAWNDELCMD);
+        cprintf_internal(ent, PRINT_HIGH, SPAWNDELCMD);
         return;
     }
 
     spawn = q2a_atoi(gi.argv(startarg));
 
     if (spawn < 1 || spawn > maxspawn_cmds) {
-        gi.cprintf(ent, PRINT_HIGH, SPAWNDELCMD);
+        cprintf_internal(ent, PRINT_HIGH, SPAWNDELCMD);
         return;
     }
 
@@ -528,7 +528,7 @@ void spawnDelRun(int startarg, edict_t *ent, int client) {
     }
 
     maxspawn_cmds--;
-    gi.cprintf(ent, PRINT_HIGH, "Disbled-entities command deleted\n");
+    cprintf_internal(ent, PRINT_HIGH, "Disbled-entities command deleted\n");
 }
 
 /**

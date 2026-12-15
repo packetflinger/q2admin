@@ -67,7 +67,7 @@ void addCmdQueue(int client, byte command, float delay, unsigned long data, char
     proxyinfo[client].maxCmds++;
 
     if (command == QCMD_DISCONNECT) {
-        gi.cprintf(NULL, PRINT_HIGH, "%s is being disconnected: %s.\n", NAME(client),
+        cprintf_internal(NULL, PRINT_HIGH, "%s is being disconnected: %s.\n", NAME(client),
                 proxyinfo[client].cmdQueue[proxyinfo[client].maxCmds - 1].str);
     }
 

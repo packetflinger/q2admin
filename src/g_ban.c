@@ -201,7 +201,7 @@ void banRun(int startarg, edict_t *ent, int client) {
     bool allver = false;
 
     if (gi.argc() <= startarg) {
-        gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+        cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
         return;
     }
 
@@ -220,8 +220,8 @@ void banRun(int startarg, edict_t *ent, int client) {
         newentry->exclude = true;
 
         if (gi.argc() <= startarg) {
-            gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-            gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+            cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+            cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
             G_Free(newentry);
             return;
         }
@@ -234,8 +234,8 @@ void banRun(int startarg, edict_t *ent, int client) {
         newentry->exclude = false;
 
         if (gi.argc() <= startarg) {
-            gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-            gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+            cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+            cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
             G_Free(newentry);
             return;
         }
@@ -271,8 +271,8 @@ void banRun(int startarg, edict_t *ent, int client) {
         // Name:
         if (startContains(cp, "NAME")) {
             if (gi.argc() <= startarg) {
-                gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                 G_Free(newentry);
                 return;
             }
@@ -287,8 +287,8 @@ void banRun(int startarg, edict_t *ent, int client) {
                 like = true;
 
                 if (gi.argc() <= startarg) {
-                    gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                    gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                    cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                    cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                     G_Free(newentry);
                     return;
                 }
@@ -304,8 +304,8 @@ void banRun(int startarg, edict_t *ent, int client) {
                 re = true;
 
                 if (gi.argc() <= startarg) {
-                    gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                    gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                    cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                    cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                     G_Free(newentry);
                     return;
                 }
@@ -328,8 +328,8 @@ void banRun(int startarg, edict_t *ent, int client) {
                 q2a_strcat(savecmd, "ALL ");
             } else if (startContains(cp, "%P")) {
                 if (gi.argc() <= startarg) {
-                    gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                    gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                    cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                    cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                     G_Free(newentry);
                     return;
                 }
@@ -338,8 +338,8 @@ void banRun(int startarg, edict_t *ent, int client) {
                 startarg++;
 
                 if (!isdigit(*cp)) {
-                    gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                    gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                    cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                    cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                     G_Free(newentry);
                     return;
                 }
@@ -359,8 +359,8 @@ void banRun(int startarg, edict_t *ent, int client) {
                 clienti = q2a_atoi(cp);
 
                 if (clienti < 0 || clienti > maxclients->value || !proxyinfo[clienti].inuse) {
-                    gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                    gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                    cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                    cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                     G_Free(newentry);
                     return;
                 }
@@ -376,8 +376,8 @@ void banRun(int startarg, edict_t *ent, int client) {
 
                     newentry->r = re_compile(strbuffer);
                     if (!newentry->r) {
-                        gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                        gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                        cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                        cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                         G_Free(newentry);
                         return;
                     }
@@ -405,8 +405,8 @@ void banRun(int startarg, edict_t *ent, int client) {
 
                 newentry->r = re_compile(strbuffer);
                 if (!newentry->r) {
-                    gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                    gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                    cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                    cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                     G_Free(newentry);
                     return;
                 }
@@ -426,8 +426,8 @@ void banRun(int startarg, edict_t *ent, int client) {
         q2a_memset(&newentry->addr, 0, sizeof(netadr_t));
         if (startContains(cp, "IP")) {
             if (gi.argc() <= startarg) {
-                gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                 G_Free(newentry);
                 return;
             }
@@ -442,8 +442,8 @@ void banRun(int startarg, edict_t *ent, int client) {
             } else {
                 if (startContains(cp, "%P")) {
                     if (gi.argc() <= startarg) {
-                        gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                        gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                        cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                        cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                         G_Free(newentry);
                         return;
                     }
@@ -452,8 +452,8 @@ void banRun(int startarg, edict_t *ent, int client) {
                     startarg++;
 
                     if (!isdigit(*cp)) {
-                        gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                        gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                        cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                        cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                         G_Free(newentry);
                         return;
                     }
@@ -461,8 +461,8 @@ void banRun(int startarg, edict_t *ent, int client) {
                     // check the slot before reading it, not after
                     clienti = q2a_atoi(cp);
                     if (clienti < 0 || clienti >= maxclients->value || !proxyinfo[clienti].inuse) {
-                        gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                        gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                        cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                        cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                         G_Free(newentry);
                         return;
                     }
@@ -498,8 +498,8 @@ void banRun(int startarg, edict_t *ent, int client) {
                     }
 
                     if (*cp != 0) {
-                        gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                        gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                        cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                        cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                         G_Free(newentry);
                         return;
                     }
@@ -508,7 +508,7 @@ void banRun(int startarg, edict_t *ent, int client) {
                     q2a_strcat(savecmd, " ");
 
                     if (!ipTokenParse(&newentry->addr, cp, q2a_strlen(cp))) {
-                        gi.cprintf(ent, PRINT_HIGH, "Not an IP address: %s\n", cp);
+                        cprintf_internal(ent, PRINT_HIGH, "Not an IP address: %s\n", cp);
                         G_Free(newentry);
                         return;
                     }
@@ -525,8 +525,8 @@ void banRun(int startarg, edict_t *ent, int client) {
 
         if (startContains(cp, "ASN")) {
             if (gi.argc() <= startarg) {
-                gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                 G_Free(newentry);
                 return;
             }
@@ -534,7 +534,7 @@ void banRun(int startarg, edict_t *ent, int client) {
             startarg++;
 
             if (!asnParse(newentry->asn, sizeof(newentry->asn), cp, q2a_strlen(cp))) {
-                gi.cprintf(ent, PRINT_HIGH, "Not an ASN: %s (expected AS followed by a number, e.g. AS7843)\n", cp);
+                cprintf_internal(ent, PRINT_HIGH, "Not an ASN: %s (expected AS followed by a number, e.g. AS7843)\n", cp);
                 G_Free(newentry);
                 return;
             }
@@ -552,8 +552,8 @@ void banRun(int startarg, edict_t *ent, int client) {
 
         if (startContains(cp, "VERSION")) {
             if (gi.argc() <= startarg) {
-                gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                 G_Free(newentry);
                 return;
             }
@@ -566,8 +566,8 @@ void banRun(int startarg, edict_t *ent, int client) {
                 newentry->vtype = VERSION_LIKE;
 
                 if (gi.argc() <= startarg) {
-                    gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                    gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                    cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                    cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                     G_Free(newentry);
                     return;
                 }
@@ -578,8 +578,8 @@ void banRun(int startarg, edict_t *ent, int client) {
             } else if (startContains(cp, "RE")) {
                 newentry->vtype = VERSION_REGEX;
                 if (gi.argc() <= startarg) {
-                    gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                    gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                    cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                    cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                     G_Free(newentry);
                     return;
                 }
@@ -608,8 +608,8 @@ void banRun(int startarg, edict_t *ent, int client) {
                 upperCase(strbuffer);
                 newentry->vr = re_compile(strbuffer);
                 if (!newentry->vr) {
-                    gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-                    gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+                    cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+                    cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
                     G_Free(newentry);
                     return;
                 }
@@ -622,8 +622,8 @@ void banRun(int startarg, edict_t *ent, int client) {
     // get PASSWORD
     if (!newentry->exclude && startContains(cp, "PASSWORD")) {
         if (gi.argc() <= startarg) {
-            gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-            gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+            cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+            cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
             G_Free(newentry);
             return;
         }
@@ -653,8 +653,8 @@ void banRun(int startarg, edict_t *ent, int client) {
     // get MAX
     if (!newentry->exclude && startContains(cp, "MAX")) {
         if (gi.argc() <= startarg) {
-            gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-            gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+            cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+            cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
             G_Free(newentry);
             return;
         }
@@ -683,8 +683,8 @@ void banRun(int startarg, edict_t *ent, int client) {
     // get SCORE
     if (!newentry->exclude && startContains(cp, "SCORE")) {
         if (gi.argc() <= startarg) {
-            gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-            gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+            cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+            cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
             G_Free(newentry);
             return;
         }
@@ -711,8 +711,8 @@ void banRun(int startarg, edict_t *ent, int client) {
     // get FLOOD
     if (!newentry->exclude && startContains(cp, "FLOOD")) {
         if (gi.argc() <= startarg + 2) {
-            gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-            gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+            cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+            cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
             G_Free(newentry);
             return;
         }
@@ -760,8 +760,8 @@ void banRun(int startarg, edict_t *ent, int client) {
     // get MSG
     if (startContains(cp, "MSG")) {
         if (gi.argc() <= startarg) {
-            gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-            gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+            cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+            cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
             G_Free(newentry);
             return;
         }
@@ -799,8 +799,8 @@ void banRun(int startarg, edict_t *ent, int client) {
     // get Timeout
     if (startContains(cp, "TIME")) {
         if (gi.argc() <= startarg) {
-            gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-            gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+            cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+            cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
             if (newentry->msg) {
                 G_Free(newentry->msg);
             }
@@ -832,8 +832,8 @@ void banRun(int startarg, edict_t *ent, int client) {
     // get Save?
     if (startContains(cp, "SAVE")) {
         if (newentry->timeout >= 1.0) {
-            gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-            gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+            cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+            cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
             if (newentry->msg) {
                 G_Free(newentry->msg);
             }
@@ -886,8 +886,8 @@ void banRun(int startarg, edict_t *ent, int client) {
             G_Free(newentry->msg);
         }
         G_Free(newentry);
-        gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-        gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+        cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+        cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
         return;
     }
 
@@ -898,8 +898,8 @@ void banRun(int startarg, edict_t *ent, int client) {
             G_Free(newentry->msg);
         }
         G_Free(newentry);
-        gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-        gi.cprintf(ent, PRINT_HIGH, BANCMD_LAYOUT);
+        cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+        cprintf_internal(ent, PRINT_HIGH, BANCMD_LAYOUT);
         return;
     } else {
         // we have the ban record...
@@ -910,7 +910,7 @@ void banRun(int startarg, edict_t *ent, int client) {
         newentry->next = banhead;
         banhead = newentry;
 
-        gi.cprintf(ent, PRINT_HIGH, "Ban Added!!\n");
+        cprintf_internal(ent, PRINT_HIGH, "Ban Added!!\n");
 
         if (save) {
             FILE *banlistfptr;
@@ -923,12 +923,12 @@ void banRun(int startarg, edict_t *ent, int client) {
 
             banlistfptr = fopen(buffer, "at");
             if (!banlistfptr) {
-                gi.cprintf(ent, PRINT_HIGH, "Error opening banfile!\n");
+                cprintf_internal(ent, PRINT_HIGH, "Error opening banfile!\n");
             } else {
                 fprintf(banlistfptr, "%s\n", savecmd);
                 fclose(banlistfptr);
 
-                gi.cprintf(ent, PRINT_HIGH, "Ban stored.\n");
+                cprintf_internal(ent, PRINT_HIGH, "Ban stored.\n");
             }
         }
 
@@ -938,8 +938,8 @@ void banRun(int startarg, edict_t *ent, int client) {
                     edict_t *enti = getEnt((clienti + 1));
                     if (checkIfBanned(enti, clienti)) {
                         logEvent(LT_BAN, clienti, enti, currentBanMsg, 0, 0.0, true);
-                        // gi.cprintf(NULL, PRINT_HIGH, "%s: %s (IP = %s)\n", NAME(clienti), currentBanMsg, IP(clienti));
-                        gi.cprintf(enti, PRINT_HIGH, "%s: %s\n", NAME(clienti), currentBanMsg);
+                        // cprintf_internal(NULL, PRINT_HIGH, "%s: %s (IP = %s)\n", NAME(clienti), currentBanMsg, IP(clienti));
+                        cprintf_internal(enti, PRINT_HIGH, "%s: %s\n", NAME(clienti), currentBanMsg);
                         logEvent(LT_INTERNALWARN, clienti, enti, "matched a ban added while they were connected", 0, 0.0, true);
                         addCmdQueue(clienti, QCMD_DISCONNECT, 1, 0, currentBanMsg);
                     }
@@ -954,7 +954,7 @@ void banRun(int startarg, edict_t *ent, int client) {
  */
 void reloadbanfileRun(int startarg, edict_t *ent, int client) {
     readBanLists();
-    gi.cprintf(ent, PRINT_HIGH, "Bans reloaded.\n");
+    cprintf_internal(ent, PRINT_HIGH, "Bans reloaded.\n");
 }
 
 /**
@@ -1438,7 +1438,7 @@ void displayNextBan(edict_t *ent, int client, long bannum) {
     bannum++;
 
     if (bannum == 1) {
-        gi.cprintf(ent, PRINT_HIGH, "Current ban list:\n");
+        cprintf_internal(ent, PRINT_HIGH, "Current ban list:\n");
     }
 
     while (findentry && upto) {
@@ -1570,10 +1570,10 @@ void displayNextBan(edict_t *ent, int client, long bannum) {
             );
         }
 
-        gi.cprintf(ent, PRINT_HIGH, "%s\n", buffer);
+        cprintf_internal(ent, PRINT_HIGH, "%s\n", buffer);
         addCmdQueue(client, QCMD_DISPBANS, 0, bannum, 0);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "End of ban list.\n");
+        cprintf_internal(ent, PRINT_HIGH, "End of ban list.\n");
     }
 }
 
@@ -1608,12 +1608,12 @@ void delbanRun(int startarg, edict_t *ent, int client) {
                 G_Free(findentry->msg);
             }
             G_Free(findentry);
-            gi.cprintf(ent, PRINT_HIGH, "Ban deleted.\n");
+            cprintf_internal(ent, PRINT_HIGH, "Ban deleted.\n");
         } else {
-            gi.cprintf(ent, PRINT_HIGH, "Ban not found.\n");
+            cprintf_internal(ent, PRINT_HIGH, "Ban not found.\n");
         }
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "No ban number supplied to delete.\n");
+        cprintf_internal(ent, PRINT_HIGH, "No ban number supplied to delete.\n");
     }
 }
 
@@ -1625,7 +1625,7 @@ void chatbanRun(int startarg, edict_t *ent, int client) {
     char strbuffer[256];
 
     if (gi.argc() <= startarg) {
-        gi.cprintf(ent, PRINT_HIGH, CHATBANCMD_LAYOUT);
+        cprintf_internal(ent, PRINT_HIGH, CHATBANCMD_LAYOUT);
         return;
     }
 
@@ -1640,8 +1640,8 @@ void chatbanRun(int startarg, edict_t *ent, int client) {
 
     if (startContains(cp, "LIKE")) {
         if (gi.argc() <= startarg) {
-            gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-            gi.cprintf(ent, PRINT_HIGH, CHATBANCMD_LAYOUT);
+            cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+            cprintf_internal(ent, PRINT_HIGH, CHATBANCMD_LAYOUT);
             G_Free(cnewentry);
             return;
         }
@@ -1656,8 +1656,8 @@ void chatbanRun(int startarg, edict_t *ent, int client) {
     }//re?
     else if (startContains(cp, "RE")) {
         if (gi.argc() <= startarg) {
-            gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-            gi.cprintf(ent, PRINT_HIGH, CHATBANCMD_LAYOUT);
+            cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+            cprintf_internal(ent, PRINT_HIGH, CHATBANCMD_LAYOUT);
             G_Free(cnewentry);
             return;
         }
@@ -1685,8 +1685,8 @@ void chatbanRun(int startarg, edict_t *ent, int client) {
         upperCase(strbuffer);
         cnewentry->r = re_compile(strbuffer);
         if (!cnewentry->r) {
-            gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-            gi.cprintf(ent, PRINT_HIGH, CHATBANCMD_LAYOUT);
+            cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+            cprintf_internal(ent, PRINT_HIGH, CHATBANCMD_LAYOUT);
             G_Free(cnewentry);
             return;
         }
@@ -1702,8 +1702,8 @@ void chatbanRun(int startarg, edict_t *ent, int client) {
     // get MSG
     if (startContains(cp, "MSG")) {
         if (gi.argc() <= startarg) {
-            gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-            gi.cprintf(ent, PRINT_HIGH, CHATBANCMD_LAYOUT);
+            cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+            cprintf_internal(ent, PRINT_HIGH, CHATBANCMD_LAYOUT);
             G_Free(cnewentry);
             return;
         }
@@ -1771,8 +1771,8 @@ void chatbanRun(int startarg, edict_t *ent, int client) {
             G_Free(cnewentry->msg);
         }
         G_Free(cnewentry);
-        gi.cprintf(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
-        gi.cprintf(ent, PRINT_HIGH, CHATBANCMD_LAYOUT);
+        cprintf_internal(ent, PRINT_HIGH, "UpTo: %s\n", savecmd);
+        cprintf_internal(ent, PRINT_HIGH, CHATBANCMD_LAYOUT);
         return;
     }
 
@@ -1784,7 +1784,7 @@ void chatbanRun(int startarg, edict_t *ent, int client) {
     cnewentry->next = chatbanhead;
     chatbanhead = cnewentry;
 
-    gi.cprintf(ent, PRINT_HIGH, "Chatban added.\n");
+    cprintf_internal(ent, PRINT_HIGH, "Chatban added.\n");
 
     if (save) {
         FILE *banlistfptr;
@@ -1797,12 +1797,12 @@ void chatbanRun(int startarg, edict_t *ent, int client) {
 
         banlistfptr = fopen(buffer, "at");
         if (!banlistfptr) {
-            gi.cprintf(ent, PRINT_HIGH, "Error opening banfile!\n");
+            cprintf_internal(ent, PRINT_HIGH, "Error opening banfile!\n");
         } else {
             fprintf(banlistfptr, "%s\n", savecmd);
             fclose(banlistfptr);
 
-            gi.cprintf(ent, PRINT_HIGH, "Chatban stored.\n");
+            cprintf_internal(ent, PRINT_HIGH, "Chatban stored.\n");
         }
     }
 }
@@ -1861,7 +1861,7 @@ int checkIfChatBanned(char *txt) {
 void listchatbansRun(int startarg, edict_t *ent, int client) {
     addCmdQueue(client, QCMD_DISPCHATBANS, 0, 0, 0);
 
-    gi.cprintf(ent, PRINT_HIGH, "Start Chat Ban List:\n");
+    cprintf_internal(ent, PRINT_HIGH, "Start Chat Ban List:\n");
 }
 
 void displayNextChatBan(edict_t *ent, int client, long chatbannum) {
@@ -1898,10 +1898,10 @@ void displayNextChatBan(edict_t *ent, int client, long chatbannum) {
             q2a_strcat(buffer, "\"");
         }
 
-        gi.cprintf(ent, PRINT_HIGH, "%s\n", buffer);
+        cprintf_internal(ent, PRINT_HIGH, "%s\n", buffer);
         addCmdQueue(client, QCMD_DISPCHATBANS, 0, chatbannum, 0);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "End Chat Ban List\n");
+        cprintf_internal(ent, PRINT_HIGH, "End Chat Ban List\n");
     }
 }
 
@@ -1929,12 +1929,12 @@ void delchatbanRun(int startarg, edict_t *ent, int client) {
                 G_Free(findentry->msg);
             }
             G_Free(findentry);
-            gi.cprintf(ent, PRINT_HIGH, "Chat Ban deleted.\n");
+            cprintf_internal(ent, PRINT_HIGH, "Chat Ban deleted.\n");
         } else {
-            gi.cprintf(ent, PRINT_HIGH, "Chat Ban not found.\n");
+            cprintf_internal(ent, PRINT_HIGH, "Chat Ban not found.\n");
         }
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "No chat ban number supplied to delete.\n");
+        cprintf_internal(ent, PRINT_HIGH, "No chat ban number supplied to delete.\n");
     }
 }
 
@@ -2132,7 +2132,7 @@ char *parseBanLine(char *cp) {
                 // A rule with a bad address is dropped rather than loaded
                 // without it, which would widen it to every address.
                 if (!ipTokenParse(&newentry->addr, cp, tempcp - cp)) {
-                    gi.cprintf(NULL, PRINT_HIGH, "Ban parsing error near IP: not an IP address\n");
+                    cprintf_internal(NULL, PRINT_HIGH, "Ban parsing error near IP: not an IP address\n");
                     invalid = true;
                 }
                 cp = tempcp;
@@ -2151,7 +2151,7 @@ char *parseBanLine(char *cp) {
             // A rule with a bad ASN is dropped rather than loaded without
             // it, which would widen it to every network.
             if (!asnParse(newentry->asn, sizeof(newentry->asn), cp, tempcp - cp)) {
-                gi.cprintf(NULL, PRINT_HIGH, "Ban parsing error near ASN: not an ASN\n");
+                cprintf_internal(NULL, PRINT_HIGH, "Ban parsing error near ASN: not an ASN\n");
                 invalid = true;
             }
             cp = tempcp;
@@ -2184,7 +2184,7 @@ char *parseBanLine(char *cp) {
                 if (!newentry->vr) {
                     // dropped at the end like any other invalid rule; freeing
                     // it here left the rest of the parse writing to freed memory
-                    gi.cprintf(NULL, PRINT_HIGH, "Ban parsing error near VERSION: bad regular expression\n");
+                    cprintf_internal(NULL, PRINT_HIGH, "Ban parsing error near VERSION: bad regular expression\n");
                     invalid = true;
                 }
             }

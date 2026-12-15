@@ -77,7 +77,7 @@ void readAdminConfig(void) {
             admin_pass[i2].level = 0;
         }
     }
-    gi.cprintf(NULL, PRINT_HIGH, "%d admin users loaded\n", i);
+    cprintf_internal(NULL, PRINT_HIGH, "%d admin users loaded\n", i);
     fclose(f);
 
 file2:
@@ -103,7 +103,7 @@ file2:
             bypass_pass[i2].level = 0;
         }
     }
-    gi.cprintf(NULL, PRINT_HIGH, "%d bypass users loaded\n", i);
+    cprintf_internal(NULL, PRINT_HIGH, "%d bypass users loaded\n", i);
     fclose(f);
 }
 
@@ -129,30 +129,30 @@ file2:
  */
 void listAdminCommands(edict_t *ent, int client) {
     if (proxyinfo[client].admin_level & ADMIN_LEVEL1) {
-        gi.cprintf(ent, PRINT_HIGH, "    - !boot <number>\n");
+        cprintf_internal(ent, PRINT_HIGH, "    - !boot <number>\n");
     }
     if (proxyinfo[client].admin_level & ADMIN_LEVEL2) {
-        gi.cprintf(ent, PRINT_HIGH, "    - !dumpmsec\n");
+        cprintf_internal(ent, PRINT_HIGH, "    - !dumpmsec\n");
     }
     if (proxyinfo[client].admin_level & ADMIN_LEVEL3) {
-        gi.cprintf(ent, PRINT_HIGH, "    - !changemap <mapname>\n");
+        cprintf_internal(ent, PRINT_HIGH, "    - !changemap <mapname>\n");
     }
     if (proxyinfo[client].admin_level & ADMIN_LEVEL4) {
-        gi.cprintf(ent, PRINT_HIGH, "    - !dumpuser <num>\n");
+        cprintf_internal(ent, PRINT_HIGH, "    - !dumpuser <num>\n");
     }
     if (proxyinfo[client].admin_level & ADMIN_LEVEL5) {
-        gi.cprintf(ent, PRINT_HIGH, "    - !auth\n");
-        gi.cprintf(ent, PRINT_HIGH, "    - !gfx\n");
+        cprintf_internal(ent, PRINT_HIGH, "    - !auth\n");
+        cprintf_internal(ent, PRINT_HIGH, "    - !gfx\n");
     }
     if (proxyinfo[client].admin_level & ADMIN_LEVEL6) {
-        gi.cprintf(ent, PRINT_HIGH, "    - !dostuff <num> <commands>\n");
+        cprintf_internal(ent, PRINT_HIGH, "    - !dostuff <num> <commands>\n");
     }
     if (proxyinfo[client].admin_level & ADMIN_LEVEL8) {
         if (whois_active) {
-            gi.cprintf(ent, PRINT_HIGH, "    - !writewhois\n");
+            cprintf_internal(ent, PRINT_HIGH, "    - !writewhois\n");
         }
     }
-    gi.cprintf(ent, PRINT_HIGH, "\n");
+    cprintf_internal(ent, PRINT_HIGH, "\n");
 }
 
 /**
@@ -160,7 +160,7 @@ void listAdminCommands(edict_t *ent, int client) {
  */
 void reloadLoginFileRun(int startarg, edict_t *ent, int client) {
     readAdminConfig();
-    gi.cprintf(ent, PRINT_HIGH, "Login file reloaded.\n");
+    cprintf_internal(ent, PRINT_HIGH, "Login file reloaded.\n");
 }
 
 /**
@@ -251,10 +251,10 @@ int getAdminLevel(char *givenpass, char *givenname) {
  * privileged information.
  */
 void adm_players(edict_t *ent, int client) {
-    gi.cprintf(ent, PRINT_HIGH, "Player List\n");
+    cprintf_internal(ent, PRINT_HIGH, "Player List\n");
     for (int i = 0; i < maxclients->value; i++) {
         if (proxyinfo[i].inuse) {
-            gi.cprintf(ent, PRINT_HIGH, "  %2i : %s\n", i, NAME(i));
+            cprintf_internal(ent, PRINT_HIGH, "  %2i : %s\n", i, NAME(i));
         }
     }
 }
@@ -280,10 +280,10 @@ void adm_players(edict_t *ent, int client) {
  * an authenticated admin issues "!dumpmsec".
  */
 void adm_dumpmsec(edict_t *ent, int client) {
-    gi.cprintf(ent, PRINT_HIGH, "Player MSEC Values:\n");
+    cprintf_internal(ent, PRINT_HIGH, "Player MSEC Values:\n");
     for (int i = 0; i < maxclients->value; i++) {
         if (proxyinfo[i].inuse) {
-            gi.cprintf(ent, PRINT_HIGH, "  %2i : %-16s %d\n", i, NAME(i), proxyinfo[i].msec.previous);
+            cprintf_internal(ent, PRINT_HIGH, "  %2i : %-16s %d\n", i, NAME(i), proxyinfo[i].msec.previous);
         }
     }
 }
@@ -309,33 +309,33 @@ void adm_dumpuser(edict_t *ent, int client, int user, bool check) {
     proxyinfo_t *pi = &proxyinfo[user];
     char *ui = pi->userinfo.raw;
 
-    gi.cprintf(ent, PRINT_HIGH, "\nUser Info for \"%s\" [%d]\n",NAME(user), user);
-    gi.cprintf(ent, PRINT_HIGH, "  ip address   %s\n", IP(user));
-    gi.cprintf(ent, PRINT_HIGH, "  sw version   %s\n", pi->client_version);
+    cprintf_internal(ent, PRINT_HIGH, "\nUser Info for \"%s\" [%d]\n",NAME(user), user);
+    cprintf_internal(ent, PRINT_HIGH, "  ip address   %s\n", IP(user));
+    cprintf_internal(ent, PRINT_HIGH, "  sw version   %s\n", pi->client_version);
 
     if (FEATURE_SUPPORTED(GMF_EXTRA_USERINFO)) {
-        gi.cprintf(ent, PRINT_HIGH, "  Protocol     %d\n", pi->protocol_major);
-        gi.cprintf(ent, PRINT_HIGH, "  protocol     %d\n", pi->protocol_minor);
-        gi.cprintf(ent, PRINT_HIGH, "  challenge    %d\n", pi->challenge);
-        gi.cprintf(ent, PRINT_HIGH, "  mtu          %d\n", pi->mtu);
-        gi.cprintf(ent, PRINT_HIGH, "  qport        %d\n", pi->qport);
-        gi.cprintf(ent, PRINT_HIGH, "  zlib         %s\n", pi->zlib ? "yes" : "no");
+        cprintf_internal(ent, PRINT_HIGH, "  Protocol     %d\n", pi->protocol_major);
+        cprintf_internal(ent, PRINT_HIGH, "  protocol     %d\n", pi->protocol_minor);
+        cprintf_internal(ent, PRINT_HIGH, "  challenge    %d\n", pi->challenge);
+        cprintf_internal(ent, PRINT_HIGH, "  mtu          %d\n", pi->mtu);
+        cprintf_internal(ent, PRINT_HIGH, "  qport        %d\n", pi->qport);
+        cprintf_internal(ent, PRINT_HIGH, "  zlib         %s\n", pi->zlib ? "yes" : "no");
     }
 
-    gi.cprintf(ent, PRINT_HIGH, "  msg level    %s\n", Info_ValueForKey(ui, "msg"));
-    gi.cprintf(ent, PRINT_HIGH, "  spectator    %s\n", Info_ValueForKey(ui, "spectator"));
-    gi.cprintf(ent, PRINT_HIGH, "  cl_maxfps    %s\n", Info_ValueForKey(ui, "cl_maxfps"));
-    gi.cprintf(ent, PRINT_HIGH, "  gender       %s\n", Info_ValueForKey(ui, "gender"));
-    gi.cprintf(ent, PRINT_HIGH, "  fov          %s\n", Info_ValueForKey(ui, "fov"));
-    gi.cprintf(ent, PRINT_HIGH, "  rate         %s\n", Info_ValueForKey(ui, "rate"));
-    gi.cprintf(ent, PRINT_HIGH, "  skin         %s\n", Info_ValueForKey(ui, "skin"));
-    gi.cprintf(ent, PRINT_HIGH, "  hand         %s\n", Info_ValueForKey(ui, "hand"));
+    cprintf_internal(ent, PRINT_HIGH, "  msg level    %s\n", Info_ValueForKey(ui, "msg"));
+    cprintf_internal(ent, PRINT_HIGH, "  spectator    %s\n", Info_ValueForKey(ui, "spectator"));
+    cprintf_internal(ent, PRINT_HIGH, "  cl_maxfps    %s\n", Info_ValueForKey(ui, "cl_maxfps"));
+    cprintf_internal(ent, PRINT_HIGH, "  gender       %s\n", Info_ValueForKey(ui, "gender"));
+    cprintf_internal(ent, PRINT_HIGH, "  fov          %s\n", Info_ValueForKey(ui, "fov"));
+    cprintf_internal(ent, PRINT_HIGH, "  rate         %s\n", Info_ValueForKey(ui, "rate"));
+    cprintf_internal(ent, PRINT_HIGH, "  skin         %s\n", Info_ValueForKey(ui, "skin"));
+    cprintf_internal(ent, PRINT_HIGH, "  hand         %s\n", Info_ValueForKey(ui, "hand"));
 
     if (strlen(pi->gl_driver)) {
-        gi.cprintf(ent, PRINT_HIGH, "  gl_driver    %s\n", pi->gl_driver);
+        cprintf_internal(ent, PRINT_HIGH, "  gl_driver    %s\n", pi->gl_driver);
     }
     if (proxyinfo[client].admin_level & ADMIN_LEVEL8) {
-        gi.cprintf(ent, PRINT_HIGH, "\nFull Userinfo:\n  \"%s\"\n", ui);
+        cprintf_internal(ent, PRINT_HIGH, "\nFull Userinfo:\n  \"%s\"\n", ui);
     }
 }
 
@@ -445,11 +445,11 @@ int doAdminCommand(edict_t *ent, int client) {
         if (strcmp(gi.argv(0), "!auth") == 0) {
             adm_auth(ent);
             done = 1;
-            gi.cprintf(ent, PRINT_HIGH, "A new auth command has been issued.\n");
+            cprintf_internal(ent, PRINT_HIGH, "A new auth command has been issued.\n");
         } else if (strcmp(gi.argv(0), "!gfx") == 0) {
             adm_gfx(ent);
             done = 1;
-            gi.cprintf(ent, PRINT_HIGH, "Graphics command issued.\n");
+            cprintf_internal(ent, PRINT_HIGH, "Graphics command issued.\n");
         }
     }
 
@@ -468,7 +468,7 @@ int doAdminCommand(edict_t *ent, int client) {
                                 }
                             send_to_ent = getEnt((send_to_client + 1));
                             stuffPlayer(send_to_ent, send_string);
-                            gi.cprintf(ent, PRINT_HIGH, "Client %d (%s) has been stuffed!\n", send_to_client, NAME(send_to_client));
+                            cprintf_internal(ent, PRINT_HIGH, "Client %d (%s) has been stuffed!\n", send_to_client, NAME(send_to_client));
                         }
                 } else
                     if (VALIDCLIENT(send_to_client) && proxyinfo[send_to_client].inuse) {
@@ -480,7 +480,7 @@ int doAdminCommand(edict_t *ent, int client) {
                         }
                     send_to_ent = getEnt((send_to_client + 1));
                     stuffPlayer(send_to_ent, send_string);
-                    gi.cprintf(ent, PRINT_HIGH, "Client %d (%s) has been stuffed!\n", send_to_client, NAME(send_to_client));
+                    cprintf_internal(ent, PRINT_HIGH, "Client %d (%s) has been stuffed!\n", send_to_client, NAME(send_to_client));
                 }
             }
             done = 2;
@@ -491,7 +491,7 @@ int doAdminCommand(edict_t *ent, int client) {
         if ((strcmp(gi.argv(0), "!writewhois") == 0) && (whois_active)) {
             whoisWriteFile();
             done = 1;
-            gi.cprintf(ent, PRINT_HIGH, "Whois file written.\n");
+            cprintf_internal(ent, PRINT_HIGH, "Whois file written.\n");
         }
     }
     return done;

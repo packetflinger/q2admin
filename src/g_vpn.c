@@ -123,7 +123,7 @@ static void vpnApplyResult(int client, bool cached) {
         }
         if (sameasn > ip_limit_vpn) {
             Q_snprintf(buffer, sizeof(buffer), "Too many connections from the same VPN provider\n");
-            gi.cprintf(proxyinfo[client].ent, PRINT_HIGH, "%s", buffer);
+            cprintf_internal(proxyinfo[client].ent, PRINT_HIGH, "%s", buffer);
             logEvent(LT_INTERNALWARN, client, proxyinfo[client].ent, "over the connection limit for one VPN provider", 0, 0.0, true);
             addCmdQueue(client, QCMD_DISCONNECT, 1, 0, buffer);
         }
@@ -266,7 +266,7 @@ bool isVPN(int clientnum) {
  */
 void vpnUsersRun(int startarg, edict_t *ent, int client) {
     if (!vpn_enable) {
-        gi.cprintf(NULL, PRINT_HIGH, "VPN tracking is currently disabled\n");
+        cprintf_internal(NULL, PRINT_HIGH, "VPN tracking is currently disabled\n");
         return;
     }
     for (int i = 0; i < (int)maxclients->value; i++) {
@@ -275,7 +275,7 @@ void vpnUsersRun(int startarg, edict_t *ent, int client) {
         }
 
         if (isVPN(i)) {
-            gi.cprintf(NULL, PRINT_HIGH, "  %s [%s - %s - %s]\n", NAME(i), IP(i),
+            cprintf_internal(NULL, PRINT_HIGH, "  %s [%s - %s - %s]\n", NAME(i), IP(i),
                 proxyinfo[i].vpn.asn, proxyinfo[i].vpn.verdict);
         }
     }

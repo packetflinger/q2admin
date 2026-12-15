@@ -27,12 +27,12 @@ bool acGetRemoteFile(char *bfname) {
     Q_snprintf(localfilename, sizeof(localfilename), "%s/%s", moddir, ANTICHEATEXCEPTIONLOCALFILE);
     outf = fopen(localfilename, "r");
     if (!outf) {
-        gi.cprintf(NULL, PRINT_HIGH, "Error opening local anticheat exception file.\n");
+        cprintf_internal(NULL, PRINT_HIGH, "Error opening local anticheat exception file.\n");
         return false;
     }
     /*
     if (!GetURLContents(bfname)) {
-        gi.cprintf(NULL, PRINT_HIGH, "Error fetching remote anticheat file: %s\n", bfname);
+        cprintf_internal(NULL, PRINT_HIGH, "Error fetching remote anticheat file: %s\n", bfname);
         fclose(outf);
         return false;
     }
@@ -83,7 +83,7 @@ void acLoadExceptions(void) {
  */
 void acReloadExceptions(int startarg, edict_t *ent, int client) {
     acLoadExceptions();
-    gi.cprintf(ent, PRINT_HIGH, "Exceptionlist loaded.\n");
+    cprintf_internal(ent, PRINT_HIGH, "Exceptionlist loaded.\n");
 }
 
 /**
@@ -159,5 +159,5 @@ void acLoadHashList(void) {
  */
 void reloadhashlistRun(int startarg, edict_t *ent, int client) {
     acLoadHashList();
-    gi.cprintf(ent, PRINT_HIGH, "Remote hashlist loaded.\n");
+    cprintf_internal(ent, PRINT_HIGH, "Remote hashlist loaded.\n");
 }

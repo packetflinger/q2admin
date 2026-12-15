@@ -169,7 +169,7 @@ void readLRconLists(void) {
  */
 void reloadlrconfileRun(int startarg, edict_t *ent, int client) {
     readLRconLists();
-    gi.cprintf(ent, PRINT_HIGH, "Lrcons reloaded.\n");
+    cprintf_internal(ent, PRINT_HIGH, "Lrcons reloaded.\n");
 }
 
 /**
@@ -240,7 +240,7 @@ void run_lrcon(edict_t *ent, int client) {
                         char cbuffer[RANDOM_STRING_LENGTH + 1];
 
                         if (password_timeout) {
-                            gi.cprintf(ent, PRINT_HIGH, "Sorry, another lrcon command is being processed, please try again later\n");
+                            cprintf_internal(ent, PRINT_HIGH, "Sorry, another lrcon command is being processed, please try again later\n");
                             return;
                         }
 
@@ -276,7 +276,7 @@ void run_lrcon(edict_t *ent, int client) {
         }
     }
 
-    gi.cprintf(ent, PRINT_HIGH, "Unknown lrcon command\n");
+    cprintf_internal(ent, PRINT_HIGH, "Unknown lrcon command\n");
 }
 
 /**
@@ -304,7 +304,7 @@ void lrcon_reset_rcon_password(int startarg, edict_t *ent, int client) {
  */
 void listlrconsRun(int startarg, edict_t *ent, int client) {
     addCmdQueue(client, QCMD_DISPLRCONS, 0, 0, 0);
-    gi.cprintf(ent, PRINT_HIGH, "Start lrcon's List:\n");
+    cprintf_internal(ent, PRINT_HIGH, "Start lrcon's List:\n");
 }
 
 /**
@@ -314,21 +314,21 @@ void displayNextLRCon(edict_t *ent, int client, long lrconnum) {
     if (lrconnum < maxlrcon_cmds) {
         switch (lrconcmds[lrconnum].type) {
             case LRC_SW:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld SW:\"%s\" \"%s\"\n", lrconnum + 1, lrconcmds[lrconnum].password, lrconcmds[lrconnum].lrconcmd);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld SW:\"%s\" \"%s\"\n", lrconnum + 1, lrconcmds[lrconnum].password, lrconcmds[lrconnum].lrconcmd);
                 break;
 
             case LRC_EX:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld EX:\"%s\" \"%s\"\n", lrconnum + 1, lrconcmds[lrconnum].password, lrconcmds[lrconnum].lrconcmd);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld EX:\"%s\" \"%s\"\n", lrconnum + 1, lrconcmds[lrconnum].password, lrconcmds[lrconnum].lrconcmd);
                 break;
 
             case LRC_RE:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld RE:\"%s\" \"%s\"\n", lrconnum + 1, lrconcmds[lrconnum].password, lrconcmds[lrconnum].lrconcmd);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld RE:\"%s\" \"%s\"\n", lrconnum + 1, lrconcmds[lrconnum].password, lrconcmds[lrconnum].lrconcmd);
                 break;
         }
         lrconnum++;
         addCmdQueue(client, QCMD_DISPLRCONS, 0, lrconnum, 0);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "End lrcon's List\n");
+        cprintf_internal(ent, PRINT_HIGH, "End lrcon's List\n");
     }
 }
 
@@ -340,12 +340,12 @@ void lrconRun(int startarg, edict_t *ent, int client) {
     int len;
 
     if (maxlrcon_cmds >= LRCON_MAXCMDS) {
-        gi.cprintf(ent, PRINT_HIGH, "Sorry, maximum number of lrcon's has been reached.\n");
+        cprintf_internal(ent, PRINT_HIGH, "Sorry, maximum number of lrcon's has been reached.\n");
         return;
     }
 
     if (gi.argc() <= startarg + 2) {
-        gi.cprintf(ent, PRINT_HIGH, LRCONCMD);
+        cprintf_internal(ent, PRINT_HIGH, LRCONCMD);
         return;
     }
 
@@ -358,14 +358,14 @@ void lrconRun(int startarg, edict_t *ent, int client) {
     } else if (Q_stricmp(cmd, "RE") == 0) {
         lrconcmds[maxlrcon_cmds].type = LRC_RE;
     } else {
-        gi.cprintf(ent, PRINT_HIGH, LRCONCMD);
+        cprintf_internal(ent, PRINT_HIGH, LRCONCMD);
         return;
     }
 
     cmd = gi.argv(startarg + 1);
 
     if (isBlank(cmd)) {
-        gi.cprintf(ent, PRINT_HIGH, LRCONCMD);
+        cprintf_internal(ent, PRINT_HIGH, LRCONCMD);
         return;
     }
 
@@ -377,7 +377,7 @@ void lrconRun(int startarg, edict_t *ent, int client) {
 
     if (isBlank(cmd)) {
         G_Free(lrconcmds[maxlrcon_cmds].password);
-        gi.cprintf(ent, PRINT_HIGH, LRCONCMD);
+        cprintf_internal(ent, PRINT_HIGH, LRCONCMD);
         return;
     }
 
@@ -393,7 +393,7 @@ void lrconRun(int startarg, edict_t *ent, int client) {
             G_Free(lrconcmds[maxlrcon_cmds].lrconcmd);
 
             // malformed re...
-            gi.cprintf(ent, PRINT_HIGH, "Regular expression couldn't compile!\n");
+            cprintf_internal(ent, PRINT_HIGH, "Regular expression couldn't compile!\n");
             return;
         }
     } else {
@@ -402,15 +402,15 @@ void lrconRun(int startarg, edict_t *ent, int client) {
 
     switch (lrconcmds[maxlrcon_cmds].type) {
         case LRC_SW:
-            gi.cprintf(ent, PRINT_HIGH, "%4d SW:\"%s\" \"%s\" added\n", maxlrcon_cmds + 1, lrconcmds[maxlrcon_cmds].password, lrconcmds[maxlrcon_cmds].lrconcmd);
+            cprintf_internal(ent, PRINT_HIGH, "%4d SW:\"%s\" \"%s\" added\n", maxlrcon_cmds + 1, lrconcmds[maxlrcon_cmds].password, lrconcmds[maxlrcon_cmds].lrconcmd);
             break;
 
         case LRC_EX:
-            gi.cprintf(ent, PRINT_HIGH, "%4d EX:\"%s\" \"%s\" added\n", maxlrcon_cmds + 1, lrconcmds[maxlrcon_cmds].password, lrconcmds[maxlrcon_cmds].lrconcmd);
+            cprintf_internal(ent, PRINT_HIGH, "%4d EX:\"%s\" \"%s\" added\n", maxlrcon_cmds + 1, lrconcmds[maxlrcon_cmds].password, lrconcmds[maxlrcon_cmds].lrconcmd);
             break;
 
         case LRC_RE:
-            gi.cprintf(ent, PRINT_HIGH, "%4d RE:\"%s\" \"%s\" added\n", maxlrcon_cmds + 1, lrconcmds[maxlrcon_cmds].password, lrconcmds[maxlrcon_cmds].lrconcmd);
+            cprintf_internal(ent, PRINT_HIGH, "%4d RE:\"%s\" \"%s\" added\n", maxlrcon_cmds + 1, lrconcmds[maxlrcon_cmds].password, lrconcmds[maxlrcon_cmds].lrconcmd);
             break;
     }
 
@@ -424,12 +424,12 @@ void lrconDelRun(int startarg, edict_t *ent, int client) {
     int lrcon;
 
     if (gi.argc() <= startarg) {
-        gi.cprintf(ent, PRINT_HIGH, LRCONDELCMD);
+        cprintf_internal(ent, PRINT_HIGH, LRCONDELCMD);
         return;
     }
     lrcon = q2a_atoi(gi.argv(startarg));
     if (lrcon < 1 || lrcon > maxlrcon_cmds) {
-        gi.cprintf(ent, PRINT_HIGH, LRCONDELCMD);
+        cprintf_internal(ent, PRINT_HIGH, LRCONDELCMD);
         return;
     }
     lrcon--;
@@ -439,7 +439,7 @@ void lrconDelRun(int startarg, edict_t *ent, int client) {
         q2a_memmove((lrconcmds + lrcon), (lrconcmds + lrcon + 1), sizeof (lrconcmd_t) * (maxlrcon_cmds - lrcon));
     }
     maxlrcon_cmds--;
-    gi.cprintf(ent, PRINT_HIGH, "lrcon deleted\n");
+    cprintf_internal(ent, PRINT_HIGH, "lrcon deleted\n");
 }
 
 

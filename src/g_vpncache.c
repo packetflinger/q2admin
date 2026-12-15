@@ -229,7 +229,7 @@ void vpnCacheRun(int startarg, edict_t *ent, int client) {
     (void)startarg;
 
     if (!vpn_cache) {
-        gi.cprintf(ent, PRINT_HIGH, "VPN cache is disabled (vpn_cache_size was %d at server start)\n",
+        cprintf_internal(ent, PRINT_HIGH, "VPN cache is disabled (vpn_cache_size was %d at server start)\n",
             vpn_cache_size);
         return;
     }
@@ -245,7 +245,7 @@ void vpnCacheRun(int startarg, edict_t *ent, int client) {
         }
     }
 
-    gi.cprintf(ent, PRINT_HIGH, "VPN cache: %u of %u slots live, %u expired; probe %u, ttl %ds\n",
+    cprintf_internal(ent, PRINT_HIGH, "VPN cache: %u of %u slots live, %u expired; probe %u, ttl %ds\n",
         live, vpn_cache_slots, expired, vpnCacheProbeLimit(), vpn_cache_ttl);
     if (live) {
         addCmdQueue(client, QCMD_DISPVPNCACHE, 0, 0, 0);
@@ -287,13 +287,13 @@ void displayNextVPNCache(edict_t *ent, int client, unsigned long slot) {
         }
         printed++;
         vpnCacheFormatTime(left, sizeof(left), (long)(e->expires - now));
-        gi.cprintf(ent, PRINT_HIGH, "  %-39s AS%-10s %-12s score %.2f conf %.2f expires in %s\n",
+        cprintf_internal(ent, PRINT_HIGH, "  %-39s AS%-10s %-12s score %.2f conf %.2f expires in %s\n",
             net_addressToString(&e->addr, false, false, false),
             e->result.asn[0] ? e->result.asn : "-",
             e->result.verdict[0] ? e->result.verdict : "-",
             e->result.score, e->result.confidence, left);
     }
-    gi.cprintf(ent, PRINT_HIGH, "End of VPN cache.\n");
+    cprintf_internal(ent, PRINT_HIGH, "End of VPN cache.\n");
 }
 
 /**
@@ -308,7 +308,7 @@ void vpnCachePruneRun(int startarg, edict_t *ent, int client) {
     (void)startarg; (void)client;
 
     if (!vpn_cache) {
-        gi.cprintf(ent, PRINT_HIGH, "VPN cache is disabled (vpn_cache_size was %d at server start)\n",
+        cprintf_internal(ent, PRINT_HIGH, "VPN cache is disabled (vpn_cache_size was %d at server start)\n",
             vpn_cache_size);
         return;
     }
@@ -330,7 +330,7 @@ void vpnCachePruneRun(int startarg, edict_t *ent, int client) {
         }
     }
 
-    gi.cprintf(ent, PRINT_HIGH, "Pruned %u expired VPN cache entr%s, %u live of %u slots\n",
+    cprintf_internal(ent, PRINT_HIGH, "Pruned %u expired VPN cache entr%s, %u live of %u slots\n",
         pruned, pruned == 1 ? "y" : "ies", live, vpn_cache_slots);
 }
 
@@ -480,20 +480,20 @@ void vpnCacheSaveRun(int startarg, edict_t *ent, int client) {
     (void)startarg; (void)client;
 
     if (!vpn_cache) {
-        gi.cprintf(ent, PRINT_HIGH, "VPN cache is disabled (vpn_cache_size was %d at server start)\n",
+        cprintf_internal(ent, PRINT_HIGH, "VPN cache is disabled (vpn_cache_size was %d at server start)\n",
             vpn_cache_size);
         return;
     }
     if (!vpnCacheFilePath(path, sizeof(path))) {
-        gi.cprintf(ent, PRINT_HIGH, "vpn_cache_file is empty, so the VPN cache isn't saved\n");
+        cprintf_internal(ent, PRINT_HIGH, "vpn_cache_file is empty, so the VPN cache isn't saved\n");
         return;
     }
     count = vpnCacheWrite();
     if (count < 0) {
-        gi.cprintf(ent, PRINT_HIGH, "Couldn't write the VPN cache to %s\n", path);
+        cprintf_internal(ent, PRINT_HIGH, "Couldn't write the VPN cache to %s\n", path);
         return;
     }
-    gi.cprintf(ent, PRINT_HIGH, "Saved %d VPN cache entr%s to %s\n", count, count == 1 ? "y" : "ies", path);
+    cprintf_internal(ent, PRINT_HIGH, "Saved %d VPN cache entr%s to %s\n", count, count == 1 ? "y" : "ies", path);
 }
 
 /**
@@ -510,17 +510,17 @@ static void vpnCacheReport(edict_t *ent, int loaded, int skipped, bool missing) 
 
     if (!vpnCacheFilePath(path, sizeof(path))) {
         if (missing) {
-            gi.cprintf(ent, PRINT_HIGH, "[q2a] vpn_cache_file is empty, so there's no VPN cache file to load\n");
+            cprintf_internal(ent, PRINT_HIGH, "[q2a] vpn_cache_file is empty, so there's no VPN cache file to load\n");
         }
         return;
     }
     if (loaded < 0) {
         if (missing) {
-            gi.cprintf(ent, PRINT_HIGH, "Couldn't read %s, the VPN cache is unchanged\n", path);
+            cprintf_internal(ent, PRINT_HIGH, "Couldn't read %s, the VPN cache is unchanged\n", path);
         }
         return;
     }
-    gi.cprintf(ent, PRINT_HIGH, "[q2a] Loaded %d VPN cache entr%s from %s%s\n", loaded, loaded == 1 ? "y" : "ies",
+    cprintf_internal(ent, PRINT_HIGH, "[q2a] Loaded %d VPN cache entr%s from %s%s\n", loaded, loaded == 1 ? "y" : "ies",
         path, skipped ? va(" (%d malformed line%s skipped)", skipped, skipped == 1 ? "" : "s") : "");
 }
 
@@ -536,7 +536,7 @@ void vpnCacheLoadRun(int startarg, edict_t *ent, int client) {
     (void)startarg; (void)client;
 
     if (!vpn_cache) {
-        gi.cprintf(ent, PRINT_HIGH, "VPN cache is disabled (vpn_cache_size was %d at server start)\n",
+        cprintf_internal(ent, PRINT_HIGH, "VPN cache is disabled (vpn_cache_size was %d at server start)\n",
             vpn_cache_size);
         return;
     }

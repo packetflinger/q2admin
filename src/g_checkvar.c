@@ -45,7 +45,7 @@ void checkvar_poll_timeRun(int startarg, edict_t *ent, int client) {
             checkvar_poll_time = CHECKVAR_MIN_POLL_TIME;
         }
     }
-    gi.cprintf(ent, PRINT_HIGH, "checkvar_poll_time = %d\n", checkvar_poll_time);
+    cprintf_internal(ent, PRINT_HIGH, "checkvar_poll_time = %d\n", checkvar_poll_time);
 }
 
 /**
@@ -191,7 +191,7 @@ void readCheckVarLists(void) {
  */
 void reloadCheckVarFileRun(int startarg, edict_t *ent, int client) {
     readCheckVarLists();
-    gi.cprintf(ent, PRINT_HIGH, "Check-Variables reloaded.\n");
+    cprintf_internal(ent, PRINT_HIGH, "Check-Variables reloaded.\n");
 }
 
 /**
@@ -273,7 +273,7 @@ void checkVariableValid(edict_t *ent, int client, char *value) {
  */
 void listcheckvarsRun(int startarg, edict_t *ent, int client) {
     addCmdQueue(client, QCMD_DISPCHECKVAR, 0, 0, 0);
-    gi.cprintf(ent, PRINT_HIGH, "Start Check-Variables List:\n");
+    cprintf_internal(ent, PRINT_HIGH, "Start Check-Variables List:\n");
 }
 
 /**
@@ -283,17 +283,17 @@ void displayNextCheckvar(edict_t *ent, int client, long checkvarcmd) {
     if (checkvarcmd < maxcheckvars) {
         switch (checkvarList[checkvarcmd].type) {
             case CV_CONSTANT:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld CT: %s = \"%s\"\n", checkvarcmd + 1, checkvarList[checkvarcmd].variablename, checkvarList[checkvarcmd].value);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld CT: %s = \"%s\"\n", checkvarcmd + 1, checkvarList[checkvarcmd].variablename, checkvarList[checkvarcmd].value);
                 break;
 
             case CV_RANGE:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld RG: %s = %g to %g\n", checkvarcmd + 1, checkvarList[checkvarcmd].variablename, checkvarList[checkvarcmd].lower, checkvarList[checkvarcmd].upper);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld RG: %s = %g to %g\n", checkvarcmd + 1, checkvarList[checkvarcmd].variablename, checkvarList[checkvarcmd].lower, checkvarList[checkvarcmd].upper);
                 break;
         }
         checkvarcmd++;
         addCmdQueue(client, QCMD_DISPCHECKVAR, 0, checkvarcmd, 0);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "End Check-Variables List\n");
+        cprintf_internal(ent, PRINT_HIGH, "End Check-Variables List\n");
     }
 }
 
@@ -304,12 +304,12 @@ void checkvarcmdRun(int startarg, edict_t *ent, int client) {
     char *cmd;
 
     if (maxcheckvars >= CHECKVAR_MAX) {
-        gi.cprintf(ent, PRINT_HIGH, "Sorry, maximum number of variables to check has been reached.\n");
+        cprintf_internal(ent, PRINT_HIGH, "Sorry, maximum number of variables to check has been reached.\n");
         return;
     }
 
     if (gi.argc() <= startarg + 2) {
-        gi.cprintf(ent, PRINT_HIGH, CHECKVARCMD);
+        cprintf_internal(ent, PRINT_HIGH, CHECKVARCMD);
         return;
     }
 
@@ -321,7 +321,7 @@ void checkvarcmdRun(int startarg, edict_t *ent, int client) {
     } else if (Q_stricmp(cmd, "RG") == 0) {
         checkvarList[maxcheckvars].type = CV_RANGE;
     } else {
-        gi.cprintf(ent, PRINT_HIGH, CHECKVARCMD);
+        cprintf_internal(ent, PRINT_HIGH, CHECKVARCMD);
         return;
     }
 
@@ -329,7 +329,7 @@ void checkvarcmdRun(int startarg, edict_t *ent, int client) {
     startarg++;
 
     if (isBlank(cmd)) {
-        gi.cprintf(ent, PRINT_HIGH, CHECKVARCMD);
+        cprintf_internal(ent, PRINT_HIGH, CHECKVARCMD);
         return;
     }
 
@@ -347,7 +347,7 @@ void checkvarcmdRun(int startarg, edict_t *ent, int client) {
             checkvarList[maxcheckvars].lower = q2a_atof(cmd);
 
             if (gi.argc() <= startarg) {
-                gi.cprintf(ent, PRINT_HIGH, CHECKVARCMD);
+                cprintf_internal(ent, PRINT_HIGH, CHECKVARCMD);
                 return;
             }
 
@@ -358,11 +358,11 @@ void checkvarcmdRun(int startarg, edict_t *ent, int client) {
 
     switch (checkvarList[maxcheckvars].type) {
         case CV_CONSTANT:
-            gi.cprintf(ent, PRINT_HIGH, "%4d CT: %s = \"%s\"\n", maxcheckvars + 1, checkvarList[maxcheckvars].variablename, checkvarList[maxcheckvars].value);
+            cprintf_internal(ent, PRINT_HIGH, "%4d CT: %s = \"%s\"\n", maxcheckvars + 1, checkvarList[maxcheckvars].variablename, checkvarList[maxcheckvars].value);
             break;
 
         case CV_RANGE:
-            gi.cprintf(ent, PRINT_HIGH, "%4d RG: %s = %g to %g\n", maxcheckvars + 1, checkvarList[maxcheckvars].variablename, checkvarList[maxcheckvars].lower, checkvarList[maxcheckvars].upper);
+            cprintf_internal(ent, PRINT_HIGH, "%4d RG: %s = %g to %g\n", maxcheckvars + 1, checkvarList[maxcheckvars].variablename, checkvarList[maxcheckvars].lower, checkvarList[maxcheckvars].upper);
             break;
     }
     maxcheckvars++;
@@ -375,12 +375,12 @@ void checkvarDelRun(int startarg, edict_t *ent, int client) {
     int checkvar;
 
     if (gi.argc() <= startarg) {
-        gi.cprintf(ent, PRINT_HIGH, CHECKVARDELCMD);
+        cprintf_internal(ent, PRINT_HIGH, CHECKVARDELCMD);
         return;
     }
     checkvar = q2a_atoi(gi.argv(startarg));
     if (checkvar < 1 || checkvar > maxcheckvars) {
-        gi.cprintf(ent, PRINT_HIGH, CHECKVARDELCMD);
+        cprintf_internal(ent, PRINT_HIGH, CHECKVARDELCMD);
         return;
     }
     checkvar--;
@@ -388,5 +388,5 @@ void checkvarDelRun(int startarg, edict_t *ent, int client) {
         q2a_memmove((checkvarList + checkvar), (checkvarList + checkvar + 1), sizeof (checkvar_t) * (maxcheckvars - checkvar));
     }
     maxcheckvars--;
-    gi.cprintf(ent, PRINT_HIGH, "Check-Variable command deleted\n");
+    cprintf_internal(ent, PRINT_HIGH, "Check-Variable command deleted\n");
 }

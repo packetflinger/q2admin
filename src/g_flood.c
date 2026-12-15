@@ -207,7 +207,7 @@ void readFloodLists(void) {
  */
 void reloadFloodFileRun(int startarg, edict_t *ent, int client) {
     readFloodLists();
-    gi.cprintf(ent, PRINT_HIGH, "Flood commands reloaded.\n");
+    cprintf_internal(ent, PRINT_HIGH, "Flood commands reloaded.\n");
 }
 
 /**
@@ -320,7 +320,7 @@ bool checkForMute(int client, edict_t *ent, bool displayMsg) {
         } else {
             int secleft = (int) (proxyinfo[client].chattimeout - ltime) + 1;
             if (displayMsg) {
-                gi.cprintf(ent, PRINT_HIGH, "%d seconds of chat silence left.\n", secleft);
+                cprintf_internal(ent, PRINT_HIGH, "%d seconds of chat silence left.\n", secleft);
             }
             return true;
         }
@@ -339,7 +339,7 @@ bool checkForMute(int client, edict_t *ent, bool displayMsg) {
         if (sf > lframenum && sf != lframenum + proxyinfo[client].stifle_length) {
             if (displayMsg) {
                 int secleft = FRAMES_TO_SECS(proxyinfo[client].stifle_frame - lframenum);
-                gi.cprintf(ent, PRINT_HIGH, "You're stifled for %d more seconds\n", secleft);
+                cprintf_internal(ent, PRINT_HIGH, "You're stifled for %d more seconds\n", secleft);
             }
             return true;
         } else {
@@ -488,9 +488,9 @@ void nameChangeFloodProtectRun(int startarg, edict_t *ent, int client) {
         nameChangeFloodProtect = false;
     }
     if (nameChangeFloodProtect) {
-        gi.cprintf(ent, PRINT_HIGH, "namechangefloodprotect %d %d %d\n", nameChangeFloodProtectNum, nameChangeFloodProtectSec, nameChangeFloodProtectSilence);
+        cprintf_internal(ent, PRINT_HIGH, "namechangefloodprotect %d %d %d\n", nameChangeFloodProtectNum, nameChangeFloodProtectSec, nameChangeFloodProtectSilence);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "namechangefloodprotect disabled\n");
+        cprintf_internal(ent, PRINT_HIGH, "namechangefloodprotect disabled\n");
     }
 }
 
@@ -560,9 +560,9 @@ void skinChangeFloodProtectRun(int startarg, edict_t *ent, int client) {
         skinChangeFloodProtect = false;
     }
     if (skinChangeFloodProtect) {
-        gi.cprintf(ent, PRINT_HIGH, "skinchangefloodprotect %d %d %d\n", skinChangeFloodProtectNum, skinChangeFloodProtectSec, skinChangeFloodProtectSilence);
+        cprintf_internal(ent, PRINT_HIGH, "skinchangefloodprotect %d %d %d\n", skinChangeFloodProtectNum, skinChangeFloodProtectSec, skinChangeFloodProtectSilence);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "skinchangefloodprotect disabled\n");
+        cprintf_internal(ent, PRINT_HIGH, "skinchangefloodprotect disabled\n");
     }
 }
 
@@ -642,9 +642,9 @@ void chatFloodProtectRun(int startarg, edict_t *ent, int client) {
         floodinfo.chatFloodProtect = false;
     }
     if (floodinfo.chatFloodProtect) {
-        gi.cprintf(ent, PRINT_HIGH, "chatfloodprotect %d %d %d\n", floodinfo.chatFloodProtectNum, floodinfo.chatFloodProtectSec, floodinfo.chatFloodProtectSilence);
+        cprintf_internal(ent, PRINT_HIGH, "chatfloodprotect %d %d %d\n", floodinfo.chatFloodProtectNum, floodinfo.chatFloodProtectSec, floodinfo.chatFloodProtectSilence);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "chatfloodprotect disabled\n");
+        cprintf_internal(ent, PRINT_HIGH, "chatfloodprotect disabled\n");
     }
 }
 
@@ -786,7 +786,7 @@ bool checkConnectFlood(int client, bool expected) {
     Q_snprintf(buffer, sizeof(buffer), "connect flood from %s: %d connections in %d seconds, blocked %s",
             IP(client), e->count, connectflood.sec,
             (connectflood.cooldown > 0) ? va("for %d seconds", connectflood.cooldown) : "until restart");
-    gi.cprintf(NULL, PRINT_HIGH, "%s: %s\n", NAME(client), buffer);
+    cprintf_internal(NULL, PRINT_HIGH, "%s: %s\n", NAME(client), buffer);
     logEvent(LT_BAN, client, proxyinfo[client].ent, buffer, 0, 0.0, true);
 
     connectFloodServerCmd(connectFloodCmd, &e->addr);
@@ -806,7 +806,7 @@ void connectFloodRunFrame(void) {
     for (int i = 0; i < CONNECTFLOOD_MAXTRACK; i++) {
         e = &connectfloods[i];
         if (e->blocked && e->release > 0 && e->release < ltime) {
-            gi.cprintf(NULL, PRINT_HIGH, "connect flood block on %s released\n", net_addressToString(&e->addr, false, false, false));
+            cprintf_internal(NULL, PRINT_HIGH, "connect flood block on %s released\n", net_addressToString(&e->addr, false, false, false));
             connectFloodServerCmd(connectFloodReleaseCmd, &e->addr);
             q2a_memset(e, 0, sizeof(*e));
         }
@@ -878,9 +878,9 @@ void connectFloodProtectRun(int startarg, edict_t *ent, int client) {
         connectflood.enabled = false;
     }
     if (connectflood.enabled) {
-        gi.cprintf(ent, PRINT_HIGH, "connectfloodprotect %d %d %d\n", connectflood.num, connectflood.sec, connectflood.cooldown);
+        cprintf_internal(ent, PRINT_HIGH, "connectfloodprotect %d %d %d\n", connectflood.num, connectflood.sec, connectflood.cooldown);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "connectfloodprotect disabled\n");
+        cprintf_internal(ent, PRINT_HIGH, "connectfloodprotect disabled\n");
     }
 }
 
@@ -936,34 +936,34 @@ void muteRun(int startarg, edict_t *ent, int client) {
     // make sure the text doesn't overflow the internal buffer...
     if (enti && isdigit(*text) && (seconds = q2a_atoi(text)) >= 0) {
         if (seconds) {
-            gi.cprintf(NULL, PRINT_HIGH, "%s has been muted for %d seconds.\n", NAME(clienti), seconds);
+            cprintf_internal(NULL, PRINT_HIGH, "%s has been muted for %d seconds.\n", NAME(clienti), seconds);
 
             if (ent) {
-                gi.cprintf(ent, PRINT_HIGH, "%s has been muted for %d seconds.\n", NAME(clienti), seconds);
+                cprintf_internal(ent, PRINT_HIGH, "%s has been muted for %d seconds.\n", NAME(clienti), seconds);
             }
 
-            gi.cprintf(enti, PRINT_HIGH, "You have been muted for %d seconds.\n", seconds);
+            cprintf_internal(enti, PRINT_HIGH, "You have been muted for %d seconds.\n", seconds);
 
             proxyinfo[clienti].chattimeout = ltime + seconds;
             proxyinfo[clienti].clientcommand &= ~CCMD_PCSILENCE;
             proxyinfo[clienti].clientcommand |= CCMD_CSILENCE;
         } else if (proxyinfo[clienti].clientcommand & (CCMD_CSILENCE | CCMD_PCSILENCE)) {
-            gi.cprintf(NULL, PRINT_HIGH, "%s has been unmuted.\n", NAME(clienti));
+            cprintf_internal(NULL, PRINT_HIGH, "%s has been unmuted.\n", NAME(clienti));
             if (ent) {
-                gi.cprintf(ent, PRINT_HIGH, "%s has been unmuted.\n", NAME(clienti));
+                cprintf_internal(ent, PRINT_HIGH, "%s has been unmuted.\n", NAME(clienti));
             }
-            gi.cprintf(enti, PRINT_HIGH, "You have been unmuted.\n");
+            cprintf_internal(enti, PRINT_HIGH, "You have been unmuted.\n");
             proxyinfo[clienti].clientcommand &= ~(CCMD_CSILENCE | CCMD_PCSILENCE);
         }
     } else if (Q_stricmp(text, "PERM") == 0) {
-        gi.cprintf(NULL, PRINT_HIGH, "%s has been muted.\n", NAME(clienti));
+        cprintf_internal(NULL, PRINT_HIGH, "%s has been muted.\n", NAME(clienti));
         if (ent) {
-            gi.cprintf(ent, PRINT_HIGH, "%s has been muted.\n", NAME(clienti));
+            cprintf_internal(ent, PRINT_HIGH, "%s has been muted.\n", NAME(clienti));
         }
-        gi.cprintf(enti, PRINT_HIGH, "You have been muted.\n");
+        cprintf_internal(enti, PRINT_HIGH, "You have been muted.\n");
         proxyinfo[clienti].clientcommand |= CCMD_PCSILENCE;
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !mute %s <time(seconds)/PERM>\n", PLAYERSPEC);
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !mute %s <time(seconds)/PERM>\n", PLAYERSPEC);
     }
 }
 
@@ -1010,24 +1010,24 @@ void stifleRun(int startarg, edict_t *ent, int client) {
     // make sure the text doesn't overflow the internal buffer...
     if (enti && isdigit(*text) && (seconds = q2a_atoi(text)) >= 0) {
         if (seconds) {
-            gi.cprintf(NULL, PRINT_HIGH, "%s is now stifled for %d seconds.\n", NAME(clienti), seconds);
+            cprintf_internal(NULL, PRINT_HIGH, "%s is now stifled for %d seconds.\n", NAME(clienti), seconds);
             if (ent) {
-                gi.cprintf(ent, PRINT_HIGH, "%s is now stifled for %d seconds.\n", NAME(clienti), seconds);
+                cprintf_internal(ent, PRINT_HIGH, "%s is now stifled for %d seconds.\n", NAME(clienti), seconds);
             }
-            gi.cprintf(enti, PRINT_HIGH, "You are now stifled for %d seconds.\n", seconds);
+            cprintf_internal(enti, PRINT_HIGH, "You are now stifled for %d seconds.\n", seconds);
             proxyinfo[clienti].clientcommand |= CCMD_STIFLED;
             proxyinfo[clienti].stifle_frame = 0; // next print will trigger
             proxyinfo[clienti].stifle_length = SECS_TO_FRAMES(seconds);
         } else if (proxyinfo[clienti].clientcommand & CCMD_STIFLED) {
-            gi.cprintf(NULL, PRINT_HIGH, "%s has been unstifled.\n", NAME(clienti));
+            cprintf_internal(NULL, PRINT_HIGH, "%s has been unstifled.\n", NAME(clienti));
             if (ent) {
-                gi.cprintf(ent, PRINT_HIGH, "%s has been unstifled.\n", NAME(clienti));
+                cprintf_internal(ent, PRINT_HIGH, "%s has been unstifled.\n", NAME(clienti));
             }
-            gi.cprintf(enti, PRINT_HIGH, "You have been unstifled.\n");
+            cprintf_internal(enti, PRINT_HIGH, "You have been unstifled.\n");
             proxyinfo[clienti].clientcommand &= ~CCMD_STIFLED;
         }
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !stifle %s <seconds>\n", PLAYERSPEC);
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !stifle %s <seconds>\n", PLAYERSPEC);
     }
 }
 
@@ -1067,17 +1067,17 @@ void unstifleRun(int startarg, edict_t *ent, int client) {
 
     if (enti) {
         if (proxyinfo[clienti].clientcommand & CCMD_STIFLED) {
-            gi.cprintf(NULL, PRINT_HIGH, "%s has been unstifled.\n", NAME(clienti));
+            cprintf_internal(NULL, PRINT_HIGH, "%s has been unstifled.\n", NAME(clienti));
             if (ent) {
-                gi.cprintf(ent, PRINT_HIGH, "%s has been unstifled.\n", NAME(clienti));
+                cprintf_internal(ent, PRINT_HIGH, "%s has been unstifled.\n", NAME(clienti));
             }
-            gi.cprintf(enti, PRINT_HIGH, "You have been unstifled.\n");
+            cprintf_internal(enti, PRINT_HIGH, "You have been unstifled.\n");
             proxyinfo[clienti].clientcommand &= ~CCMD_STIFLED;
             proxyinfo[clienti].stifle_frame = 0;
             proxyinfo[clienti].stifle_length = 0;
         }
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !unstifle %s\n", PLAYERSPEC);
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !unstifle %s\n", PLAYERSPEC);
     }
 }
 
@@ -1153,22 +1153,22 @@ void clientchatfloodprotectRun(int startarg, edict_t *ent, int client) {
             proxyinfo[clienti].floodinfo.chatFloodProtectSec = chatFloodProtectSec;
             proxyinfo[clienti].floodinfo.chatFloodProtectSilence = chatFloodProtectSilence;
 
-            gi.cprintf(ent, PRINT_HIGH, "%s clientchatfloodprotect %d %d %d\n", NAME(clienti), proxyinfo[clienti].floodinfo.chatFloodProtectNum, proxyinfo[clienti].floodinfo.chatFloodProtectSec, proxyinfo[clienti].floodinfo.chatFloodProtectSilence);
+            cprintf_internal(ent, PRINT_HIGH, "%s clientchatfloodprotect %d %d %d\n", NAME(clienti), proxyinfo[clienti].floodinfo.chatFloodProtectNum, proxyinfo[clienti].floodinfo.chatFloodProtectSec, proxyinfo[clienti].floodinfo.chatFloodProtectSilence);
             return;
         }
     } else if (enti && *text) {
         proxyinfo[clienti].floodinfo.chatFloodProtect = false;
-        gi.cprintf(ent, PRINT_HIGH, "%s clientchatfloodprotect disabled\n", NAME(clienti));
+        cprintf_internal(ent, PRINT_HIGH, "%s clientchatfloodprotect disabled\n", NAME(clienti));
         return;
     } else if (enti) {
         if (proxyinfo[clienti].floodinfo.chatFloodProtect) {
-            gi.cprintf(ent, PRINT_HIGH, "%s clientchatfloodprotect %d %d %d\n", NAME(clienti), proxyinfo[clienti].floodinfo.chatFloodProtectNum, proxyinfo[clienti].floodinfo.chatFloodProtectSec, proxyinfo[clienti].floodinfo.chatFloodProtectSilence);
+            cprintf_internal(ent, PRINT_HIGH, "%s clientchatfloodprotect %d %d %d\n", NAME(clienti), proxyinfo[clienti].floodinfo.chatFloodProtectNum, proxyinfo[clienti].floodinfo.chatFloodProtectSec, proxyinfo[clienti].floodinfo.chatFloodProtectSilence);
         } else {
-            gi.cprintf(ent, PRINT_HIGH, "%s clientchatfloodprotect disabled\n", NAME(clienti));
+            cprintf_internal(ent, PRINT_HIGH, "%s clientchatfloodprotect disabled\n", NAME(clienti));
         }
         return;
     }
-    gi.cprintf(ent, PRINT_HIGH, "[sv] !clientchatfloodprotect %s <[xxx(num) xxx(sec) xxx(silence) / disable]>\n", PLAYERSPEC);
+    cprintf_internal(ent, PRINT_HIGH, "[sv] !clientchatfloodprotect %s <[xxx(num) xxx(sec) xxx(silence) / disable]>\n", PLAYERSPEC);
 }
 
 /**
@@ -1189,7 +1189,7 @@ void clientchatfloodprotectRun(int startarg, edict_t *ent, int client) {
  */
 void listfloodsRun(int startarg, edict_t *ent, int client) {
     addCmdQueue(client, QCMD_DISPFLOOD, 0, 0, 0);
-    gi.cprintf(ent, PRINT_HIGH, "Start flood commands List:\n");
+    cprintf_internal(ent, PRINT_HIGH, "Start flood commands List:\n");
 }
 
 /**
@@ -1217,19 +1217,19 @@ void displayNextFlood(edict_t *ent, int client, long floodcmd) {
     if (floodcmd < maxflood_cmds) {
         switch (floodcmds[floodcmd].type) {
             case FLOOD_SW:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld SW:\"%s\"\n", floodcmd + 1, floodcmds[floodcmd].floodcmd);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld SW:\"%s\"\n", floodcmd + 1, floodcmds[floodcmd].floodcmd);
                 break;
             case FLOOD_EX:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld EX:\"%s\"\n", floodcmd + 1, floodcmds[floodcmd].floodcmd);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld EX:\"%s\"\n", floodcmd + 1, floodcmds[floodcmd].floodcmd);
                 break;
             case FLOOD_RE:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld RE:\"%s\"\n", floodcmd + 1, floodcmds[floodcmd].floodcmd);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld RE:\"%s\"\n", floodcmd + 1, floodcmds[floodcmd].floodcmd);
                 break;
         }
         floodcmd++;
         addCmdQueue(client, QCMD_DISPFLOOD, 0, floodcmd, 0);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "End flood commands List\n");
+        cprintf_internal(ent, PRINT_HIGH, "End flood commands List\n");
     }
 }
 
@@ -1378,7 +1378,7 @@ void chatStatsRun(int startarg, edict_t *ent, int client) {
     enti = getClientFromArg(client, ent, &clienti, text, &text);
 
     if (!enti) {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] chat_stats %s\n", PLAYERSPEC);
+        cprintf_internal(ent, PRINT_HIGH, "[sv] chat_stats %s\n", PLAYERSPEC);
         return;
     }
 
@@ -1436,12 +1436,12 @@ void floodcmdRun(int startarg, edict_t *ent, int client) {
     int len;
 
     if (maxflood_cmds >= FLOOD_MAXCMDS) {
-        gi.cprintf(ent, PRINT_HIGH, "Sorry, maximum number of flood commands has been reached.\n");
+        cprintf_internal(ent, PRINT_HIGH, "Sorry, maximum number of flood commands has been reached.\n");
         return;
     }
 
     if (gi.argc() <= startarg + 1) {
-        gi.cprintf(ent, PRINT_HIGH, FLOODCMD);
+        cprintf_internal(ent, PRINT_HIGH, FLOODCMD);
         return;
     }
 
@@ -1454,14 +1454,14 @@ void floodcmdRun(int startarg, edict_t *ent, int client) {
     } else if (Q_stricmp(cmd, "RE") == 0) {
         floodcmds[maxflood_cmds].type = FLOOD_RE;
     } else {
-        gi.cprintf(ent, PRINT_HIGH, FLOODCMD);
+        cprintf_internal(ent, PRINT_HIGH, FLOODCMD);
         return;
     }
 
     cmd = gi.argv(startarg + 1);
 
     if (isBlank(cmd)) {
-        gi.cprintf(ent, PRINT_HIGH, FLOODCMD);
+        cprintf_internal(ent, PRINT_HIGH, FLOODCMD);
         return;
     }
 
@@ -1477,7 +1477,7 @@ void floodcmdRun(int startarg, edict_t *ent, int client) {
             G_Free(floodcmds[maxflood_cmds].floodcmd);
 
             // malformed re...
-            gi.cprintf(ent, PRINT_HIGH, "Regular expression couldn't compile!\n");
+            cprintf_internal(ent, PRINT_HIGH, "Regular expression couldn't compile!\n");
             return;
         }
     } else {
@@ -1486,13 +1486,13 @@ void floodcmdRun(int startarg, edict_t *ent, int client) {
 
     switch (floodcmds[maxflood_cmds].type) {
         case FLOOD_SW:
-            gi.cprintf(ent, PRINT_HIGH, "%4d SW:\"%s\" added\n", maxflood_cmds + 1, floodcmds[maxflood_cmds].floodcmd);
+            cprintf_internal(ent, PRINT_HIGH, "%4d SW:\"%s\" added\n", maxflood_cmds + 1, floodcmds[maxflood_cmds].floodcmd);
             break;
         case FLOOD_EX:
-            gi.cprintf(ent, PRINT_HIGH, "%4d EX:\"%s\" added\n", maxflood_cmds + 1, floodcmds[maxflood_cmds].floodcmd);
+            cprintf_internal(ent, PRINT_HIGH, "%4d EX:\"%s\" added\n", maxflood_cmds + 1, floodcmds[maxflood_cmds].floodcmd);
             break;
         case FLOOD_RE:
-            gi.cprintf(ent, PRINT_HIGH, "%4d RE:\"%s\" added\n", maxflood_cmds + 1, floodcmds[maxflood_cmds].floodcmd);
+            cprintf_internal(ent, PRINT_HIGH, "%4d RE:\"%s\" added\n", maxflood_cmds + 1, floodcmds[maxflood_cmds].floodcmd);
             break;
     }
     maxflood_cmds++;
@@ -1522,13 +1522,13 @@ void floodDelRun(int startarg, edict_t *ent, int client) {
     int flood;
 
     if (gi.argc() <= startarg) {
-        gi.cprintf(ent, PRINT_HIGH, FLOODDELCMD);
+        cprintf_internal(ent, PRINT_HIGH, FLOODDELCMD);
         return;
     }
 
     flood = q2a_atoi(gi.argv(startarg));
     if (flood < 1 || flood > maxflood_cmds) {
-        gi.cprintf(ent, PRINT_HIGH, FLOODDELCMD);
+        cprintf_internal(ent, PRINT_HIGH, FLOODDELCMD);
         return;
     }
 
@@ -1538,5 +1538,5 @@ void floodDelRun(int startarg, edict_t *ent, int client) {
         q2a_memmove((floodcmds + flood), (floodcmds + flood + 1), sizeof (floodcmd_t) * (maxflood_cmds - flood));
     }
     maxflood_cmds--;
-    gi.cprintf(ent, PRINT_HIGH, "flood command deleted\n");
+    cprintf_internal(ent, PRINT_HIGH, "flood command deleted\n");
 }

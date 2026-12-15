@@ -1297,7 +1297,7 @@ void Q_printf(char *fmt, ...) {
     va_end(arglist);
 
     // NULL edict sends to the console only
-    gi.cprintf(NULL, PRINT_HIGH, "[q2a] %s", cbuffer);
+    cprintf_internal(NULL, PRINT_HIGH, "[q2a] %s", cbuffer);
 }
 
 /**

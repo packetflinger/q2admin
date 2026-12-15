@@ -1716,7 +1716,7 @@ bool checkForNameChange(int client, edict_t *ent, char *userinfo) {
                 } else {
                     int secleft = (int) (proxyinfo[client].userinfo.namechangetimeout - ltime) + 1;
                     addCmdQueue(client, QCMD_CHANGENAME, 0, 0, 0);
-                    gi.cprintf(ent, PRINT_HIGH, "%d seconds of name change silence left.\n", secleft);
+                    cprintf_internal(ent, PRINT_HIGH, "%d seconds of name change silence left.\n", secleft);
                     return false;
                 }
             }
@@ -1735,7 +1735,7 @@ bool checkForNameChange(int client, edict_t *ent, char *userinfo) {
         if (checkIfBanned(ent, client)) {
             logEvent(LT_BAN, client, ent, currentBanMsg, 0, 0.0, true);
             Q_snprintf(NAME(client), sizeof(NAME(client)), "%s", oldname);
-            gi.cprintf(ent, PRINT_HIGH, "%s\n", currentBanMsg);
+            cprintf_internal(ent, PRINT_HIGH, "%s\n", currentBanMsg);
             if (kickOnNameChange) {
                 logEvent(LT_INTERNALWARN, client, ent, "name change when not allowed", 0, 0.0, true);
                 addCmdQueue(client, QCMD_DISCONNECT, 1, 0, currentBanMsg);
@@ -1808,7 +1808,7 @@ bool checkForSkinChange(int client, edict_t *ent, char *userinfo) {
                 } else {
                     int secleft = (int) (proxyinfo[client].userinfo.skinchangetimeout - ltime) + 1;
                     addCmdQueue(client, QCMD_CHANGESKIN, 0, 0, 0);
-                    gi.cprintf(ent, PRINT_HIGH, "%d seconds of skin change silence left.\n", secleft);
+                    cprintf_internal(ent, PRINT_HIGH, "%d seconds of skin change silence left.\n", secleft);
                     return false;
                 }
             }
@@ -1968,7 +1968,7 @@ void ClientUserinfoChanged(edict_t *ent, char *userinfo) {
                 gi.bprintf(PRINT_HIGH, "%s%s\n", timescaleuserdisplay, NAME(client));
             }
             if (proxyinfo[client].inuse) {
-                gi.cprintf(ent, PRINT_HIGH, PRV_KICK_MSG, NAME(client));
+                cprintf_internal(ent, PRINT_HIGH, PRV_KICK_MSG, NAME(client));
             }
 
             logEvent(LT_INTERNALWARN, client, ent, "cl_timescale set to 0", 0, 0.0, true);
@@ -2048,7 +2048,7 @@ void ClientUserinfoChanged(edict_t *ent, char *userinfo) {
                 }
 
                 if (cl_pitchspeed_kick) {
-                    gi.cprintf(ent, PRINT_HIGH, "%s\n", cl_pitchspeed_kickmsg);
+                    cprintf_internal(ent, PRINT_HIGH, "%s\n", cl_pitchspeed_kickmsg);
 
                     logEvent(LT_INTERNALWARN, client, ent, "changed cl_pitchspeed", 0, 0.0, true);
                     addCmdQueue(client, QCMD_DISCONNECT, 1, 0, cl_pitchspeed_kickmsg);
@@ -2077,7 +2077,7 @@ void ClientUserinfoChanged(edict_t *ent, char *userinfo) {
                 }
 
                 if (cl_anglespeedkey_kick) {
-                    gi.cprintf(ent, PRINT_HIGH, "%s\n", cl_anglespeedkey_kickmsg);
+                    cprintf_internal(ent, PRINT_HIGH, "%s\n", cl_anglespeedkey_kickmsg);
 
                     logEvent(LT_INTERNALWARN, client, ent, "changed cl_anglespeedkey", 0, 0.0, true);
                     addCmdQueue(client, QCMD_DISCONNECT, 1, 0, cl_anglespeedkey_kickmsg);
@@ -2356,7 +2356,7 @@ void ClientBegin(edict_t *ent) {
         }
         if (sameaddr > ip_limit) {
             Q_snprintf(buffer, sizeof(buffer), "Too many connections from the same IP address\n");
-            gi.cprintf(ent, PRINT_HIGH, "%s", buffer);
+            cprintf_internal(ent, PRINT_HIGH, "%s", buffer);
             logEvent(LT_INTERNALWARN, client, ent, "over the connection limit for one IP address", 0, 0.0, true);
             addCmdQueue(client, QCMD_DISCONNECT, 1, 0, buffer);
         }
@@ -2369,7 +2369,7 @@ void ClientBegin(edict_t *ent) {
     if (proxyinfo[client].clientcommand & CCMD_RECONNECT) {
         addCmdQueue(client, QCMD_RECONNECT, 1, 0, NULL);
     } else if (proxyinfo[client].clientcommand & CCMD_BANNED) {
-        gi.cprintf(ent, PRINT_HIGH, "\n*****\n%s\n*****\n\n", proxyinfo[client].buffer);
+        cprintf_internal(ent, PRINT_HIGH, "\n*****\n%s\n*****\n\n", proxyinfo[client].buffer);
         logEvent(LT_INTERNALWARN, client, ent, "flagged as banned (CCMD_BANNED)", 0, 0.0, true);
         addCmdQueue(client, QCMD_DISCONNECT, 1, 0, proxyinfo[client].buffer);
     } else if (proxyinfo[client].clientcommand & CCMD_KICKED) {
@@ -2405,7 +2405,7 @@ void ClientBegin(edict_t *ent) {
         }
 
         if (proxyinfo[client].clientcommand & CCMD_CLIENTOVERFLOWED) {
-            gi.cprintf(ent, PRINT_HIGH, "WARNING: Your userinfo looks to have overflowed. This may cause you problems during gameplay. Restart quake2 to clear your userinfo space.\n");
+            cprintf_internal(ent, PRINT_HIGH, "WARNING: Your userinfo looks to have overflowed. This may cause you problems during gameplay. Restart quake2 to clear your userinfo space.\n");
         }
 
         if (motdFilename[0]) {

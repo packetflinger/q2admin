@@ -1960,7 +1960,16 @@ void dprintf_internal(char *fmt, ...) {
  * NULL edict_t arg will send the print to the server console instead of a
  * player.
  *
- * Called when the real game library calls gi.cprintf()
+ * Called when the real game library calls gi.cprintf(), and directly by
+ * q2admin's own code in place of gi.cprintf(): the forwarding to the Cloud
+ * Admin console below is the whole reason, so that an "sv !..." command's
+ * answer reaches an admin watching the web console and not just the server's.
+ * Three sets of calls stay on gi.cprintf(): the two in here, which would be
+ * infinite recursion; the "[cloud] " printers in g_cloud.c, which would loop
+ * through the outgoing queue (see cloudPrintf()); and q2admin's own PRINT_CHAT
+ * relays, which are messages between players rather than command output - they
+ * would be counted into the sender's chat statistics and logged as LT_CHAT a
+ * second time, on top of the engine's own echo of the same text.
  *
  * ent          = the client entity to send the print to
  * printlevel   = how the client should handle it
@@ -1980,6 +1989,7 @@ void cprintf_internal(edict_t *ent, int printlevel, char *fmt, ...) {
     va_end(arglist);
 
     if (runmode == 0) {
+        // gi.cprintf(), not cprintf_internal(): this is the function
         gi.cprintf(ent, printlevel, "%s", cbuffer);
         return;
     }
@@ -2058,6 +2068,7 @@ void cprintf_internal(edict_t *ent, int printlevel, char *fmt, ...) {
         cloudPrint(printlevel, cbuffer);	// send the one for the server console
     }
 
+    // likewise the engine's, not this function again
     gi.cprintf(ent, printlevel, "%s", cbuffer);
 
     if (printlevel == PRINT_CHAT && clienti != -1 && ent == NULL && (floodinfo.chatFloodProtect || proxyinfo[clienti].floodinfo.chatFloodProtect)) {
@@ -2321,13 +2332,13 @@ void processCommand(int cmdidx, int startarg, edict_t *ent) {
 	// show value
     switch (q2aCommands[cmdidx].cmdtype) {
         case CMDTYPE_LOGICAL:
-            gi.cprintf(ent, PRINT_HIGH, "%s = %s\n", q2aCommands[cmdidx].cmdname, *((bool *) q2aCommands[cmdidx].datapoint) ? "Yes" : "No");
+            cprintf_internal(ent, PRINT_HIGH, "%s = %s\n", q2aCommands[cmdidx].cmdname, *((bool *) q2aCommands[cmdidx].datapoint) ? "Yes" : "No");
             break;
         case CMDTYPE_NUMBER:
-            gi.cprintf(ent, PRINT_HIGH, "%s = %d\n", q2aCommands[cmdidx].cmdname, *((int *) q2aCommands[cmdidx].datapoint));
+            cprintf_internal(ent, PRINT_HIGH, "%s = %d\n", q2aCommands[cmdidx].cmdname, *((int *) q2aCommands[cmdidx].datapoint));
             break;
         case CMDTYPE_STRING:
-            gi.cprintf(ent, PRINT_HIGH, "%s = \"%s\"\n", q2aCommands[cmdidx].cmdname, (char *) q2aCommands[cmdidx].datapoint);
+            cprintf_internal(ent, PRINT_HIGH, "%s = \"%s\"\n", q2aCommands[cmdidx].cmdname, (char *) q2aCommands[cmdidx].datapoint);
             break;
     }
 }
@@ -2467,7 +2478,7 @@ int getClientsFromArg(int client, edict_t *ent, char *cp, char **text) {
         upperCase(strbuffer);
         r = re_compile(strbuffer);
         if (r == NULL) {
-            gi.cprintf(ent, PRINT_HIGH, "invalid regex pattern\n");
+            cprintf_internal(ent, PRINT_HIGH, "invalid regex pattern\n");
             return numfound;
         }
     } else if (startContains(cp, "CL")) {
@@ -2475,7 +2486,7 @@ int getClientsFromArg(int client, edict_t *ent, char *cp, char **text) {
         cp += 2;
         SKIPBLANK(cp);
         if (!isdigit(*cp)) {
-            gi.cprintf(ent, PRINT_HIGH, "invalid client ID, integers only\n");
+            cprintf_internal(ent, PRINT_HIGH, "invalid client ID, integers only\n");
             return 0;
         }
         // un-select all players in case they were left from some other cmd
@@ -2558,7 +2569,7 @@ int getClientsFromArg(int client, edict_t *ent, char *cp, char **text) {
         *text = cp;
         return numfound;
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "no player name matches found.\n");
+        cprintf_internal(ent, PRINT_HIGH, "no player name matches found.\n");
     }
     return 0;
 }
@@ -2619,7 +2630,7 @@ edict_t *getClientFromArg(int client, edict_t *ent, int *clientret, char *cp, ch
         upperCase(strbuffer);
         r = re_compile(strbuffer);
         if (r == NULL) {
-            gi.cprintf(ent, PRINT_HIGH, "invalid regex pattern\n");
+            cprintf_internal(ent, PRINT_HIGH, "invalid regex pattern\n");
             return NULL;
         }
     } else if (startContains(cp, "CL ")) {
@@ -2659,12 +2670,12 @@ edict_t *getClientFromArg(int client, edict_t *ent, int *clientret, char *cp, ch
                             foundclienti = clienti;
                             matchcount++;
                             if (matchcount > 1) {
-                                gi.cprintf(ent, PRINT_HIGH, "error: 2 or more player names matched\n");
+                                cprintf_internal(ent, PRINT_HIGH, "error: 2 or more player names matched\n");
                                 return NULL;
                             }
                         } else if (Q_stricmp(NAME(clienti), strbuffer) == 0) {
                             if (foundclienti != -1) {
-                                gi.cprintf(ent, PRINT_HIGH, "error: 2 or more player names matched\n");
+                                cprintf_internal(ent, PRINT_HIGH, "error: 2 or more player names matched\n");
                                 return NULL;
                             }
                             foundclienti = clienti;
@@ -2673,7 +2684,7 @@ edict_t *getClientFromArg(int client, edict_t *ent, int *clientret, char *cp, ch
                     case 1: // LIKE
                         if (stringContains(NAME(clienti), strbuffer)) {
                             if (foundclienti != -1) {
-                                gi.cprintf(ent, PRINT_HIGH, "error: 2 or more player names matched\n");
+                                cprintf_internal(ent, PRINT_HIGH, "error: 2 or more player names matched\n");
                                 return NULL;
                             }
                             foundclienti = clienti;
@@ -2684,7 +2695,7 @@ edict_t *getClientFromArg(int client, edict_t *ent, int *clientret, char *cp, ch
                         upperCase(strbuffer);
                         if (re_matchp(r, strbuffer, &matchlen) == 0) {
                             if (foundclienti != -1) {
-                                gi.cprintf(ent, PRINT_HIGH, "error: 2 or more player names matched regex pattern\n");
+                                cprintf_internal(ent, PRINT_HIGH, "error: 2 or more player names matched regex pattern\n");
                                 return NULL;
                             }
                             foundclienti = clienti;
@@ -2699,7 +2710,7 @@ edict_t *getClientFromArg(int client, edict_t *ent, int *clientret, char *cp, ch
         *clientret = foundclienti;
         return getEnt((foundclienti + 1));
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "no player name matches found.\n");
+        cprintf_internal(ent, PRINT_HIGH, "no player name matches found.\n");
     }
     return NULL;
 }
@@ -2724,8 +2735,8 @@ bool sayPersonCmd(edict_t *ent, int client, char *args) {
 
         // check for banned chat words
         if (checkIfChatBanned(text)) {
-            gi.cprintf(NULL, PRINT_HIGH, "%s: %s\n", NAME(client), currentBanMsg);
-            gi.cprintf(ent, PRINT_HIGH, "%s\n", currentBanMsg);
+            cprintf_internal(NULL, PRINT_HIGH, "%s: %s\n", NAME(client), currentBanMsg);
+            cprintf_internal(ent, PRINT_HIGH, "%s\n", currentBanMsg);
             logEvent(LT_CHATBAN, getEntOffset(ent) - 1, ent, text, 0, 0.0, false);
             return false;
         }
@@ -2738,8 +2749,8 @@ bool sayPersonCmd(edict_t *ent, int client, char *args) {
                 NAME(clienti),
                 text
         );
-        cprintf_internal(NULL, PRINT_CHAT, "%s", tmptext);
-        cprintf_internal(ent, PRINT_CHAT, "%s", tmptext);
+        gi.cprintf(NULL, PRINT_CHAT, "%s", tmptext);
+        gi.cprintf(ent, PRINT_CHAT, "%s", tmptext);
 
         Q_snprintf(
                 tmptext,
@@ -2748,7 +2759,7 @@ bool sayPersonCmd(edict_t *ent, int client, char *args) {
                 NAME(client),
                 text
         );
-        cprintf_internal(enti, PRINT_CHAT, "%s", tmptext);
+        gi.cprintf(enti, PRINT_CHAT, "%s", tmptext);
         return false;
     }
     return true;
@@ -2787,7 +2798,7 @@ void sayPersonLowRun(int startarg, edict_t *ent, int client) {
         Q_snprintf(tmptext, sizeof(tmptext), "%s\n", text);
         cprintf_internal(enti, PRINT_LOW, "%s", tmptext);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !say_person_low [CL <id>]|name message\n");
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !say_person_low [CL <id>]|name message\n");
     }
 }
 
@@ -2852,8 +2863,8 @@ bool sayGroupCmd(edict_t *ent, int client, char *args) {
 
         // check for banned chat words
         if (checkIfChatBanned(text)) {
-            // gi.cprintf(NULL, PRINT_HIGH, "%s: %s\n", NAME(client), currentBanMsg);
-            gi.cprintf(ent, PRINT_HIGH, "%s\n", currentBanMsg);
+            // cprintf_internal(NULL, PRINT_HIGH, "%s: %s\n", NAME(client), currentBanMsg);
+            cprintf_internal(ent, PRINT_HIGH, "%s\n", currentBanMsg);
             logEvent(LT_CHATBAN, getEntOffset(ent) - 1, ent, text, 0, 0.0, true);
             return false;
         }
@@ -2870,8 +2881,8 @@ bool sayGroupCmd(edict_t *ent, int client, char *args) {
                         NAME(clienti),
                         text
                 );
-                cprintf_internal(NULL, PRINT_CHAT, "%s", tmptext);
-                cprintf_internal(ent, PRINT_CHAT, "%s", tmptext);
+                gi.cprintf(NULL, PRINT_CHAT, "%s", tmptext);
+                gi.cprintf(ent, PRINT_CHAT, "%s", tmptext);
 
                 Q_snprintf(
                         tmptext,
@@ -2880,7 +2891,7 @@ bool sayGroupCmd(edict_t *ent, int client, char *args) {
                         NAME(client),
                         text
                 );
-                cprintf_internal(enti, PRINT_CHAT, "%s", tmptext);
+                gi.cprintf(enti, PRINT_CHAT, "%s", tmptext);
             }
         }
         return false;
@@ -3215,7 +3226,7 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
                 if (res == BT_NOTFOUND) {
                     res = checkBanList(ent, client, true); // denies next
                     if (res == BT_DENYLISTED) {
-                        gi.cprintf(ent, PRINT_HIGH, "\n*** %s ***\n\n", currentBanMsg);
+                        cprintf_internal(ent, PRINT_HIGH, "\n*** %s ***\n\n", currentBanMsg);
                         logEvent(LT_INTERNALWARN, client, ent, "denylisted once their client version was known", 0, 0.0, true);
                         addCmdQueue(client, QCMD_DISCONNECT, 1, 0, currentBanMsg);
                         return false;
@@ -3262,7 +3273,7 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
 
             if (proxyinfo[client].retries < MAXDETECTRETRIES) {
                 // try and get "unknown command" off the screen as fast as possible
-                gi.cprintf(ent, PRINT_HIGH, "\n\n\n\n\n\n");
+                cprintf_internal(ent, PRINT_HIGH, "\n\n\n\n\n\n");
 
                 proxyinfo[client].clientcommand &= ~CCMD_ZPROXYCHECK2;
                 removeClientCommand(client, QCMD_ZPROXYCHECK2);
@@ -3282,7 +3293,7 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
             proxyinfo[client].clientcommand |= CCMD_PROBINGDONE;
 
             // try and get "unknown command" off the screen as fast as possible
-            gi.cprintf(ent, PRINT_HIGH, "\n\n\n\n\n\n");
+            cprintf_internal(ent, PRINT_HIGH, "\n\n\n\n\n\n");
             return false;
         }
     } else if (Q_stricmp(cmd, zbot_str_please_disconnect) == 0) {
@@ -3496,7 +3507,7 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
     }
 
     if (disablecmds_enable && checkDisabledCommand(proxyinfo[client].lastcmd)) {
-        gi.cprintf(NULL, PRINT_HIGH, "%s: Tried to run disabled command: %s\n", NAME(client), proxyinfo[client].lastcmd);
+        cprintf_internal(NULL, PRINT_HIGH, "%s: Tried to run disabled command: %s\n", NAME(client), proxyinfo[client].lastcmd);
         logEvent(LT_DISABLECMD, getEntOffset(ent) - 1, ent, proxyinfo[client].lastcmd, 0, 0.0, true);
         return false;
     }
@@ -3589,12 +3600,12 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
                         } else {
                             q2a_strncpy(proxyinfo[client].gl_driver, gi.args(), sizeof(proxyinfo[client].gl_driver)-1);
                             proxyinfo[client].gl_driver_changes++;
-                            gi.cprintf(NULL, PRINT_HIGH, "%s %s\n", NAME(client), gi.args());
+                            cprintf_internal(NULL, PRINT_HIGH, "%s %s\n", NAME(client), gi.args());
                         }
                     } else {
                         q2a_strncpy(proxyinfo[client].gl_driver, gi.args(), sizeof(proxyinfo[client].gl_driver)-1);
                         proxyinfo[client].gl_driver_changes++;
-                        gi.cprintf(NULL, PRINT_HIGH, "%s %s\n", NAME(client), gi.args());
+                        cprintf_internal(NULL, PRINT_HIGH, "%s %s\n", NAME(client), gi.args());
                     }
 
                     if (gl_driver_max_changes) {
@@ -3628,12 +3639,12 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
 
             if (say_person_enable && startContains(args, "!p")) { // say_person
                 if (sayPersonCmd(ent, client, args + 2)) {
-                    gi.cprintf(ent, PRINT_HIGH, "say !p %s message\n", PLAYERSPEC);
+                    cprintf_internal(ent, PRINT_HIGH, "say !p %s message\n", PLAYERSPEC);
                 }
                 return false;
             } else if (say_group_enable && startContains(args, "!g")) { // say_group
                 if (sayGroupCmd(ent, client, args + 2)) {
-                    gi.cprintf(ent, PRINT_HIGH, "say !g %s message\n", PLAYERSPECMULTI);
+                    cprintf_internal(ent, PRINT_HIGH, "say !g %s message\n", PLAYERSPECMULTI);
                 }
                 return false;
             }
@@ -3682,7 +3693,7 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
                     Q_snprintf(abuffer, sizeof(abuffer), "ADMIN - %s %s %d", gi.argv(2), gi.argv(1), alevel);
                     logEvent(LT_ADMINLOG, client, ent, abuffer, 0, 0.0, true);
                     proxyinfo[client].admin_level = alevel;
-                    gi.cprintf(ent, PRINT_HIGH, "\nAdmin mode actived:\n");
+                    cprintf_internal(ent, PRINT_HIGH, "\nAdmin mode actived:\n");
                     listAdminCommands(ent, client);
                 }
             }
@@ -3702,7 +3713,7 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
             return false;
         } else if (!proxyinfo[client].admin) {
             if (Q_stricmp(cmd, "!version") == 0) {
-                gi.cprintf(ent, PRINT_HIGH, "Q2Admin Version %s\n", version);
+                cprintf_internal(ent, PRINT_HIGH, "Q2Admin Version %s\n", version);
                 return false;
             } else if (adminpassword[0] && Q_stricmp(cmd, "!setadmin") == 0) {
                 if (gi.argc() != 2) {
@@ -3710,7 +3721,7 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
                 }
                 if (q2a_strcmp(gi.argv(1), adminpassword) == 0) {
                     proxyinfo[client].admin = 1;
-                    gi.cprintf(ent, PRINT_HIGH, "\nAdmin password set.\n");
+                    cprintf_internal(ent, PRINT_HIGH, "\nAdmin password set.\n");
                 }
                 return false;
             }
@@ -3726,7 +3737,7 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
                 }
             }
 
-            gi.cprintf(ent, PRINT_HIGH, "Unknown q2admin command!\n");
+            cprintf_internal(ent, PRINT_HIGH, "Unknown q2admin command!\n");
             return false;
         }
     } else if (say_person_enable && Q_stricmp(cmd, "say_person") == 0) {
@@ -3734,7 +3745,7 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
             return false;
         }
         if (sayPersonCmd(ent, client, getArgs())) {
-            gi.cprintf(ent, PRINT_HIGH, "say_person [CL <id>]|name message\n");
+            cprintf_internal(ent, PRINT_HIGH, "say_person [CL <id>]|name message\n");
         }
         return false;
     } else if (say_group_enable && Q_stricmp(cmd, "say_group") == 0) {
@@ -3742,7 +3753,7 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
             return false;
         }
         if (sayGroupCmd(ent, client, getArgs())) {
-            gi.cprintf(ent, PRINT_HIGH, "say_group [CL <id>]|name message\n");
+            cprintf_internal(ent, PRINT_HIGH, "say_group [CL <id>]|name message\n");
         }
         return false;
     } else if (maxlrcon_cmds && rconpassword->string[0] && Q_stricmp(cmd, "lrcon") == 0) {
@@ -3753,7 +3764,7 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
         return false;
     } else if (Q_stricmp(cmd, "showfps") == 0) {
         proxyinfo[client].show_fps = !proxyinfo[client].show_fps;
-        gi.cprintf(ent, PRINT_HIGH, "FPS Display %s\n", proxyinfo[client].show_fps ? "on" : "off");
+        cprintf_internal(ent, PRINT_HIGH, "FPS Display %s\n", proxyinfo[client].show_fps ? "on" : "off");
         return false;
     } else if (Q_stricmp(cmd, "whois") == 0) {
         if (whois_active) {
@@ -3776,7 +3787,7 @@ bool doClientCommand(edict_t *ent, int client, bool *checkforfloodafter) {
     }
 
     if (checkIfChatBanned(proxyinfo[client].lastcmd)) {
-        gi.cprintf(ent, PRINT_HIGH, "%s\n", currentBanMsg);
+        cprintf_internal(ent, PRINT_HIGH, "%s\n", currentBanMsg);
         logEvent(LT_CHATBAN, getEntOffset(ent) - 1, ent, proxyinfo[client].lastcmd, 0, 0.0, true);
         return false;
     }
@@ -3805,7 +3816,7 @@ void cl_pitchspeed_enableRun(int startarg, edict_t *ent, int client) {
             cl_pitchspeed_enable = newcl_pitchspeed_enable;
         }
     }
-    gi.cprintf(ent, PRINT_HIGH, "cl_pitchspeed_enable = %s\n", cl_pitchspeed_enable ? "Yes" : "No");
+    cprintf_internal(ent, PRINT_HIGH, "cl_pitchspeed_enable = %s\n", cl_pitchspeed_enable ? "Yes" : "No");
 }
 
 /**
@@ -3883,7 +3894,7 @@ bool doServerCommand(void) {
                 return false;
             }
         }
-        gi.cprintf(NULL, PRINT_HIGH, "Unknown q2admin command!\n");
+        cprintf_internal(NULL, PRINT_HIGH, "Unknown q2admin command!\n");
         return false;
     }
     return true;
@@ -3935,7 +3946,7 @@ void clientsidetimeoutInit(char *arg) {
  * Display q2admin's version
  */
 void versionRun(int startarg, edict_t *ent, int client) {
-    gi.cprintf(ent, PRINT_HIGH, "Q2Admin version %s\n", version);
+    cprintf_internal(ent, PRINT_HIGH, "Q2Admin version %s\n", version);
 }
 
 /**
@@ -3948,14 +3959,14 @@ void clientsidetimeoutRun(int startarg, edict_t *ent, int client) {
             clientsidetimeout = MINIMUMTIMEOUT;
         }
     }
-    gi.cprintf(ent, PRINT_HIGH, "clientsidetimeout = %d\n", clientsidetimeout);
+    cprintf_internal(ent, PRINT_HIGH, "clientsidetimeout = %d\n", clientsidetimeout);
 }
 
 /**
  *
  */
 void setadminRun(int startarg, edict_t *ent, int client) {
-    gi.cprintf(ent, PRINT_HIGH, "You are already in q2admin's admin mode.\n");
+    cprintf_internal(ent, PRINT_HIGH, "You are already in q2admin's admin mode.\n");
 }
 
 /**
@@ -3981,9 +3992,9 @@ void maxrateallowedRun(int startarg, edict_t *ent, int client) {
     }
 
     if (maxrateallowed == 0) {
-        gi.cprintf(ent, PRINT_HIGH, "maxrate disabled\n");
+        cprintf_internal(ent, PRINT_HIGH, "maxrate disabled\n");
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "maxrate = %d\n", maxrateallowed);
+        cprintf_internal(ent, PRINT_HIGH, "maxrate = %d\n", maxrateallowed);
     }
 }
 
@@ -4010,9 +4021,9 @@ void minrateallowedRun(int startarg, edict_t *ent, int client) {
     }
 
     if (minrateallowed == 0) {
-        gi.cprintf(ent, PRINT_HIGH, "minrate disabled\n");
+        cprintf_internal(ent, PRINT_HIGH, "minrate disabled\n");
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "minrate = %d\n", minrateallowed);
+        cprintf_internal(ent, PRINT_HIGH, "minrate = %d\n", minrateallowed);
     }
 }
 
@@ -4035,7 +4046,7 @@ void cl_anglespeedkey_enableRun(int startarg, edict_t *ent, int client) {
         }
     }
 
-    gi.cprintf(ent, PRINT_HIGH, "cl_anglespeedkey_enable = %s\n", cl_anglespeedkey_enable ? "Yes" : "No");
+    cprintf_internal(ent, PRINT_HIGH, "cl_anglespeedkey_enable = %s\n", cl_anglespeedkey_enable ? "Yes" : "No");
 }
 
 /**
@@ -4051,7 +4062,7 @@ void maxfpsallowedRun(int startarg, edict_t *ent, int client) {
         if (maxfpsallowed && (!oldmaxfps || oldmaxfps > maxfpsallowed)) {
             // check is greater than the maxfps setting...
             if (minfpsallowed && minfpsallowed > maxfpsallowed) {
-                gi.cprintf(ent, PRINT_HIGH, "maxfps can't be less then minfps\n");
+                cprintf_internal(ent, PRINT_HIGH, "maxfps can't be less then minfps\n");
                 maxfpsallowed = oldmaxfps;
                 return;
             }
@@ -4068,9 +4079,9 @@ void maxfpsallowedRun(int startarg, edict_t *ent, int client) {
     }
 
     if (maxfpsallowed == 0) {
-        gi.cprintf(ent, PRINT_HIGH, "maxfps disabled\n");
+        cprintf_internal(ent, PRINT_HIGH, "maxfps disabled\n");
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "maxfps = %d\n", maxfpsallowed);
+        cprintf_internal(ent, PRINT_HIGH, "maxfps = %d\n", maxfpsallowed);
     }
 }
 
@@ -4087,7 +4098,7 @@ void minfpsallowedRun(int startarg, edict_t *ent, int client) {
         if (minfpsallowed && (!oldminfps || oldminfps > minfpsallowed)) {
             // check is greater than the maxfps setting...
             if (maxfpsallowed && minfpsallowed > maxfpsallowed) {
-                gi.cprintf(ent, PRINT_HIGH, "minfps can't be greater then maxfps\n");
+                cprintf_internal(ent, PRINT_HIGH, "minfps can't be greater then maxfps\n");
                 minfpsallowed = oldminfps;
                 return;
             }
@@ -4104,9 +4115,9 @@ void minfpsallowedRun(int startarg, edict_t *ent, int client) {
     }
 
     if (minfpsallowed == 0) {
-        gi.cprintf(ent, PRINT_HIGH, "minfps disabled\n");
+        cprintf_internal(ent, PRINT_HIGH, "minfps disabled\n");
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "minfps = %d\n", minfpsallowed);
+        cprintf_internal(ent, PRINT_HIGH, "minfps = %d\n", minfpsallowed);
     }
 }
 
@@ -4136,9 +4147,9 @@ static bool setIPLimit(int *limit, const char *name, char *arg) {
  */
 void ipLimitRun(int startarg, edict_t *ent, int client) {
     if (gi.argc() > startarg && !setIPLimit(&ip_limit, "ip_limit", gi.argv(startarg))) {
-        gi.cprintf(ent, PRINT_HIGH, "ip_limit must be 0 (no limit) or a positive number\n");
+        cprintf_internal(ent, PRINT_HIGH, "ip_limit must be 0 (no limit) or a positive number\n");
     }
-    gi.cprintf(ent, PRINT_HIGH, "ip_limit = %d\n", ip_limit);
+    cprintf_internal(ent, PRINT_HIGH, "ip_limit = %d\n", ip_limit);
 }
 
 /**
@@ -4154,9 +4165,9 @@ void ipLimitInit(char *arg) {
  */
 void ipLimitVPNRun(int startarg, edict_t *ent, int client) {
     if (gi.argc() > startarg && !setIPLimit(&ip_limit_vpn, "ip_limit_vpn", gi.argv(startarg))) {
-        gi.cprintf(ent, PRINT_HIGH, "ip_limit_vpn must be 0 (no limit) or a positive number\n");
+        cprintf_internal(ent, PRINT_HIGH, "ip_limit_vpn must be 0 (no limit) or a positive number\n");
     }
-    gi.cprintf(ent, PRINT_HIGH, "ip_limit_vpn = %d\n", ip_limit_vpn);
+    cprintf_internal(ent, PRINT_HIGH, "ip_limit_vpn = %d\n", ip_limit_vpn);
 }
 
 /**
@@ -4207,15 +4218,15 @@ void impulsesToKickOnRun(int startarg, edict_t *ent, int client) {
         impulses++;
         startarg++;
     }
-    gi.cprintf(ent, PRINT_HIGH, "impulsestokickon = ");
+    cprintf_internal(ent, PRINT_HIGH, "impulsestokickon = ");
     if (impulses) {
-        gi.cprintf(ent, PRINT_HIGH, "%d", impulsesToKickOn[0]);
+        cprintf_internal(ent, PRINT_HIGH, "%d", impulsesToKickOn[0]);
         for (i = 1; i < impulses; i++) {
-            gi.cprintf(ent, PRINT_HIGH, ", %d", impulsesToKickOn[i]);
+            cprintf_internal(ent, PRINT_HIGH, ", %d", impulsesToKickOn[i]);
         }
-        gi.cprintf(ent, PRINT_HIGH, "\n");
+        cprintf_internal(ent, PRINT_HIGH, "\n");
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "ALL\n");
+        cprintf_internal(ent, PRINT_HIGH, "ALL\n");
     }
     maxImpulses = impulses;
 }
@@ -4245,7 +4256,7 @@ void motdRun(int startarg, edict_t *ent, int client) {
         processString(motdFilename, gi.argv(startarg), sizeof(motdFilename), 0);
         fp = fopen(motdFilename, "rt");
         if (!fp) {
-            gi.cprintf(ent, PRINT_HIGH, "MOTD file could not be opened\n");
+            cprintf_internal(ent, PRINT_HIGH, "MOTD file could not be opened\n");
         } else {
             motd[0] = 0;
             len = 0;
@@ -4258,11 +4269,11 @@ void motdRun(int startarg, edict_t *ent, int client) {
                 q2a_strcat(motd, buffer);
             }
             fclose(fp);
-            gi.cprintf(ent, PRINT_HIGH, "MOTD Loaded\n");
+            cprintf_internal(ent, PRINT_HIGH, "MOTD Loaded\n");
         }
     } else {
         motdFilename[0] = 0;
-        gi.cprintf(ent, PRINT_HIGH, "MOTD Cleared\n");
+        cprintf_internal(ent, PRINT_HIGH, "MOTD Cleared\n");
     }
 }
 
@@ -4291,16 +4302,16 @@ void stuffClientRun(int startarg, edict_t *ent, int client) {
             text += 4;
             SKIPBLANK(text);
             if (proxyinfo[clienti].stuffFile) {
-                gi.cprintf(ent, PRINT_HIGH, "Client already being stuffed... please wait\n");
+                cprintf_internal(ent, PRINT_HIGH, "Client already being stuffed... please wait\n");
                 return;
             }
             processString(buffer, text, sizeof (buffer) - 1, 0);
             proxyinfo[clienti].stuffFile = fopen(buffer, "rt");
             if (proxyinfo[clienti].stuffFile) {
                 addCmdQueue(clienti, QCMD_STUFFCLIENT, 0, 0, 0);
-                gi.cprintf(ent, PRINT_HIGH, "Stuffing client %d (%s)\n", clienti, NAME(clienti));
+                cprintf_internal(ent, PRINT_HIGH, "Stuffing client %d (%s)\n", clienti, NAME(clienti));
             } else {
-                gi.cprintf(ent, PRINT_HIGH, "Can't find stuff file\n");
+                cprintf_internal(ent, PRINT_HIGH, "Can't find stuff file\n");
             }
         } else {
             if (*text == '\"') {
@@ -4311,10 +4322,10 @@ void stuffClientRun(int startarg, edict_t *ent, int client) {
             }
             q2a_strcat(buffer, "\n");
             stuffPlayer(enti, buffer);
-            gi.cprintf(ent, PRINT_HIGH, "Command sent to client!\n");
+            cprintf_internal(ent, PRINT_HIGH, "Command sent to client!\n");
         }
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !stuff %s [client commands | FILE <filename>]\n", PLAYERSPEC);
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !stuff %s [client commands | FILE <filename>]\n", PLAYERSPEC);
     }
 }
 
@@ -4363,17 +4374,17 @@ void sayGroupRun(int startarg, edict_t *ent, int client) {
                 enti = getEnt((clienti + 1));
 
                 Q_snprintf(tmptext, sizeof(tmptext), "(private message to: %s) %s\n", NAME(clienti), text);
-                cprintf_internal(NULL, PRINT_CHAT, "%s", tmptext);
+                gi.cprintf(NULL, PRINT_CHAT, "%s", tmptext);
                 if (ent) {
-                    cprintf_internal(ent, PRINT_CHAT, "%s", tmptext);
+                    gi.cprintf(ent, PRINT_CHAT, "%s", tmptext);
                 }
 
                 Q_snprintf(tmptext, sizeof(tmptext), "(private message) %s\n", text);
-                cprintf_internal(enti, PRINT_CHAT, "%s", tmptext);
+                gi.cprintf(enti, PRINT_CHAT, "%s", tmptext);
             }
         }
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !say_group %s message\n", PLAYERSPECMULTI);
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !say_group %s message\n", PLAYERSPECMULTI);
     }
 }
 
@@ -4399,16 +4410,16 @@ void sayPersonRun(int startarg, edict_t *ent, int client) {
     // make sure the text doesn't overflow the internal buffer...
     if (enti) {
         Q_snprintf(tmptext, sizeof(tmptext), "(private message to: %s) %s\n", NAME(clienti), text);
-        cprintf_internal(NULL, PRINT_CHAT, "%s", tmptext);
+        gi.cprintf(NULL, PRINT_CHAT, "%s", tmptext);
 
         if (ent) {
-            cprintf_internal(ent, PRINT_CHAT, "%s", tmptext);
+            gi.cprintf(ent, PRINT_CHAT, "%s", tmptext);
         }
 
         Q_snprintf(tmptext, sizeof(tmptext), "(private message) %s\n", text);
-        cprintf_internal(enti, PRINT_CHAT, "%s", tmptext);
+        gi.cprintf(enti, PRINT_CHAT, "%s", tmptext);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !say_person %s message\n", PLAYERSPEC);
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !say_person %s message\n", PLAYERSPEC);
     }
 }
 
@@ -4436,7 +4447,7 @@ void ipRun(int startarg, edict_t *ent, int client) {
         Q_snprintf(tmptext, sizeof(tmptext), "%s ip: %s\n", NAME(clienti), IP(clienti));
         cprintf_internal(ent, PRINT_HIGH, "%s", tmptext);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !ip %s\n", PLAYERSPEC);
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !ip %s\n", PLAYERSPEC);
     }
 }
 
@@ -4467,7 +4478,7 @@ void kickRun(int startarg, edict_t *ent, int client) {
             }
         }
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !kick %s\n", PLAYERSPECMULTI);
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !kick %s\n", PLAYERSPECMULTI);
     }
 }
 
@@ -4479,14 +4490,14 @@ void cvarsetRun(int startarg, edict_t *ent, int client) {
     char *cvar = gi.argv(startarg);
 
     if (gi.argc() < startarg + 1) {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !cvarset <cvarname> <value>\n");
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !cvarset <cvarname> <value>\n");
     }
     processString(cbuffer, gi.argv(startarg + 1), 255, 0);
     if (Q_stricmp(cbuffer, "none") == 0) {
         cbuffer[0] = 0;
     }
     gi.cvar_set(cvar, cbuffer);
-    gi.cprintf(ent, PRINT_HIGH, "%s = %s\n", cvar, cbuffer);
+    cprintf_internal(ent, PRINT_HIGH, "%s = %s\n", cvar, cbuffer);
 }
 
 /**
@@ -4496,7 +4507,7 @@ void lockDownServerRun(int startarg, edict_t *ent, int client) {
     if (gi.argc() > startarg) {
         lockDownServer = getLogicalValue(gi.argv(startarg));
     }
-    gi.cprintf(ent, PRINT_HIGH, "lock = %s\n", lockDownServer ? "Yes" : "No");
+    cprintf_internal(ent, PRINT_HIGH, "lock = %s\n", lockDownServer ? "Yes" : "No");
     // clear all the reconnect user info...
     q2a_memset(reconnectproxyinfo, 0x0, maxclients->value * sizeof (proxyreconnectinfo_t));
 }
@@ -4525,11 +4536,11 @@ void freezeRun(int startarg, edict_t *ent, int client) {
     }
 
     if (target == NULL || Q_stricmp(text, "help") == 0) {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !freeze %s <seconds>\n", PLAYERSPEC);
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !freeze %s <seconds>\n", PLAYERSPEC);
         return;
     }
     if (proxyinfo[targeti].freeze.frozen) {
-        gi.cprintf(NULL, PRINT_HIGH, "%s is already frozen\n", NAME(targeti));
+        cprintf_internal(NULL, PRINT_HIGH, "%s is already frozen\n", NAME(targeti));
         return;
     }
     addCmdQueue(targeti, QCMD_FREEZEPLAYER, 0.0, secs, "You're frozen\n");
@@ -4555,11 +4566,11 @@ void unfreezeRun(int startarg, edict_t *ent, int client) {
     SKIPBLANK(text);
     target = getClientFromArg(client, ent, &targeti, text, &text);
     if (target == NULL) {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !unfreeze %s\n", PLAYERSPEC);
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !unfreeze %s\n", PLAYERSPEC);
         return;
     }
     if (!proxyinfo[targeti].freeze.frozen) {
-        gi.cprintf(NULL, PRINT_HIGH, "%s is not frozen\n", NAME(targeti));
+        cprintf_internal(NULL, PRINT_HIGH, "%s is not frozen\n", NAME(targeti));
         return;
     }
     addCmdQueue(targeti, QCMD_UNFREEZEPLAYER, 0.0, 0, "You thawed\n");
@@ -4583,9 +4594,9 @@ void testPlayerRun(int startarg, edict_t *ent, int client) {
     enti = getClientFromArg(client, ent, &clienti, text, &text);
 
     if (enti) {
-        gi.cprintf(ent, PRINT_HIGH, "%s\n", NAME(clienti));
+        cprintf_internal(ent, PRINT_HIGH, "%s\n", NAME(clienti));
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !testplayer %s\n", PLAYERSPEC);
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !testplayer %s\n", PLAYERSPEC);
     }
 
 }

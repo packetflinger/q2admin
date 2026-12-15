@@ -79,7 +79,7 @@ void whois(int client, edict_t *ent) {
     int temp;
 
     if (gi.argc() < 2) {
-        gi.cprintf(ent, PRINT_HIGH, "\nIncorrect syntax, use: 'whois <name>' or 'whois <id>'\n");
+        cprintf_internal(ent, PRINT_HIGH, "\nIncorrect syntax, use: 'whois <name>' or 'whois <id>'\n");
         adm_players(ent, client);
         return;
     }
@@ -97,10 +97,10 @@ void whois(int client, edict_t *ent) {
         if ((proxyinfo[temp].inuse) && (proxyinfo[temp].userid >= 0)) {
             //got match, dump details except if admin has proper flag
             if (proxyinfo[temp].admin_level & ADMIN_LEVEL7) {
-                gi.cprintf(ent, PRINT_HIGH, "  Unable to fetch info for %i\n", temp);
+                cprintf_internal(ent, PRINT_HIGH, "  Unable to fetch info for %i\n", temp);
                 return;
             }
-            gi.cprintf(ent, PRINT_HIGH, "\n  Whois details for client %i\n", temp);
+            cprintf_internal(ent, PRINT_HIGH, "\n  Whois details for client %i\n", temp);
             whoisDumpDetails(client, ent, proxyinfo[temp].userid);
             return;
         }
@@ -112,10 +112,10 @@ void whois(int client, edict_t *ent) {
             //only do partial match on these, dump all that apply
             if (q2a_strcmp(NAME(i), a1) == 0) {
                 if (proxyinfo[i].admin_level & ADMIN_LEVEL7) {
-                    gi.cprintf(ent, PRINT_HIGH, "  Unable to fetch info for %s\n", a1);
+                    cprintf_internal(ent, PRINT_HIGH, "  Unable to fetch info for %s\n", a1);
                     return;
                 }
-                gi.cprintf(ent, PRINT_HIGH, "\n  Whois details for %s\n", NAME(i));
+                cprintf_internal(ent, PRINT_HIGH, "\n  Whois details for %s\n", NAME(i));
                 whoisDumpDetails(client, ent, proxyinfo[i].userid);
                 //got match, dump details
                 return;
@@ -129,13 +129,13 @@ void whois(int client, edict_t *ent) {
                 continue;
             }
             if (q2a_strcmp(whois_details[i].dyn[j].name, a1) == 0) {
-                gi.cprintf(ent, PRINT_HIGH, "\n  Whois details for %s\n", a1);
+                cprintf_internal(ent, PRINT_HIGH, "\n  Whois details for %s\n", a1);
                 whoisDumpDetails(client, ent, i);
                 return;
             }
         }
     }
-    gi.cprintf(ent, PRINT_HIGH, "  No entry found for %s\n", a1);
+    cprintf_internal(ent, PRINT_HIGH, "  No entry found for %s\n", a1);
 }
 
 /**
@@ -162,13 +162,13 @@ void whoisDumpDetails(int client, edict_t *ent, int userid) {
     for (i = 0; i < WHOISNAMES; i++) {
         if (whois_details[userid].dyn[i].name[0]) {
             if (!proxyinfo[client].admin_level) {
-                gi.cprintf(ent, PRINT_HIGH, "    %02i. %s\n", i + 1, whois_details[userid].dyn[i].name);
+                cprintf_internal(ent, PRINT_HIGH, "    %02i. %s\n", i + 1, whois_details[userid].dyn[i].name);
             } else {
-                gi.cprintf(ent, PRINT_HIGH, "    %02i. %s %s\n", i + 1, whois_details[userid].dyn[i].name, whois_details[userid].ip);
+                cprintf_internal(ent, PRINT_HIGH, "    %02i. %s %s\n", i + 1, whois_details[userid].dyn[i].name, whois_details[userid].ip);
             }
         }
     }
-    gi.cprintf(ent, PRINT_HIGH, "  Last seen: %s\n\n", whois_details[userid].seen);
+    cprintf_internal(ent, PRINT_HIGH, "  Last seen: %s\n\n", whois_details[userid].seen);
 }
 
 /**
@@ -499,5 +499,5 @@ void whoisReadFile(void) {
  */
 void whoisReloadFileRun(int startarg, edict_t *ent, int client) {
     whoisReadFile();
-    gi.cprintf(ent, PRINT_HIGH, "whois file reloaded.\n");
+    cprintf_internal(ent, PRINT_HIGH, "whois file reloaded.\n");
 }

@@ -2717,6 +2717,12 @@ void cloudReconnectRun(int startarg, edict_t *ent, int client) {
  *
  * Returns nothing.
  *
+ * Deliberately gi.cprintf() and not cprintf_internal(), which is what the
+ * rest of q2admin uses so its output reaches the web console too. That would
+ * loop here: cloudWriteByte() calls cloudDPrintf() when the outgoing queue is
+ * full, cprintf_internal() would hand the message to cloudPrint(), and that
+ * writes to the same full queue. Only bites under load, so keep it as it is.
+ *
  * Called throughout this file for messages an admin should always see.
  */
 void cloudPrintf(char *fmt, ...) {

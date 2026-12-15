@@ -231,7 +231,7 @@ void evaluateSignalScore(int client) {
     score = signalScore(client);
     if (score >= signal_score_threshold) {
         proxyinfo[client].clientcommand |= CCMD_KICKED;
-        gi.cprintf(proxyinfo[client].ent, PRINT_HIGH, "You exceeded the server's signal threshold (%d/%d)\n", score, signal_score_threshold);
+        cprintf_internal(proxyinfo[client].ent, PRINT_HIGH, "You exceeded the server's signal threshold (%d/%d)\n", score, signal_score_threshold);
         logEvent(LT_INTERNALWARN, client, proxyinfo[client].ent, "signal score reached the removal threshold", 0, 0.0, true);
         cloudSignal(client, CLOUD_SIGNAL_REMOVED, 0, signalListString(client), 0, score);
         addCmdQueue(client, QCMD_DISCONNECT, 1, 0,
@@ -287,29 +287,29 @@ void signalWeightRun(int startarg, edict_t *ent, int client) {
     int weight;
 
     if (gi.argc() < startarg + 1) {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !signal_weight <name> [weight]\n");
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !signal_weight <name> [weight]\n");
         return;
     }
 
     name = gi.argv(startarg);
     def = findSignalDef(name);
     if (!def) {
-        gi.cprintf(ent, PRINT_HIGH, "unknown signal \"%s\", see !signals for valid names\n", name);
+        cprintf_internal(ent, PRINT_HIGH, "unknown signal \"%s\", see !signals for valid names\n", name);
         return;
     }
     if (def->bit == SIGNAL_MANUAL || def->bit == SIGNAL_BAN_ADJUSTMENT) {
-        gi.cprintf(ent, PRINT_HIGH, "%s's score doesn't come from a fixed weight, can't set/view it here\n", def->name);
+        cprintf_internal(ent, PRINT_HIGH, "%s's score doesn't come from a fixed weight, can't set/view it here\n", def->name);
         return;
     }
 
     if (gi.argc() < startarg + 2) {
-        gi.cprintf(ent, PRINT_HIGH, "%s weight = %d\n", def->name, def->weight);
+        cprintf_internal(ent, PRINT_HIGH, "%s weight = %d\n", def->name, def->weight);
         return;
     }
 
     weight = q2a_atoi(gi.argv(startarg + 1));
     def->weight = weight;
-    gi.cprintf(ent, PRINT_HIGH, "%s weight = %d\n", def->name, weight);
+    cprintf_internal(ent, PRINT_HIGH, "%s weight = %d\n", def->name, weight);
 }
 
 /**
@@ -368,7 +368,7 @@ void signaladdRun(int startarg, edict_t *ent, int client) {
     enti = getClientFromArg(client, ent, &clienti, text, &text);
 
     if (!enti || !(*text == '-' || *text == '+' || isdigit((unsigned char) *text))) {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !signaladd %s <+/-integer>\n", PLAYERSPEC);
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !signaladd %s <+/-integer>\n", PLAYERSPEC);
         return;
     }
 
@@ -419,6 +419,6 @@ void signalsRun(int startarg, edict_t *ent, int client) {
         );
         cprintf_internal(ent, PRINT_HIGH, "%s", tmptext);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !signals %s\n", PLAYERSPEC);
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !signals %s\n", PLAYERSPEC);
     }
 }

@@ -321,7 +321,7 @@ void loadLogList(void) {
         ret = true;
     }
     if (!ret) {
-       gi.cprintf(NULL, PRINT_HIGH, "WARNING: %s could not be found\n", configfile_log->string);
+       cprintf_internal(NULL, PRINT_HIGH, "WARNING: %s could not be found\n", configfile_log->string);
     } else {
         openLogFiles();
     }
@@ -548,7 +548,7 @@ void logEvent(enum zb_logtypesenum ltype, int client, edict_t *ent, char *messag
             }
         }
         if (echo && consolelog_enable) {
-            gi.cprintf(NULL, PRINT_HIGH, consolelog_pattern, logline);
+            cprintf_internal(NULL, PRINT_HIGH, consolelog_pattern, logline);
         }
     }
 }
@@ -568,13 +568,13 @@ void displaylogfileRun(int startarg, edict_t *ent, int client) {
     if (logToDisplay >= 1 && logToDisplay <= 32) {
         proxyinfo[client].logfilenum = logToDisplay - 1;
         if (logFiles[proxyinfo[client].logfilenum].inuse) {
-            gi.cprintf(ent, PRINT_HIGH, "Start Logfile %d (%s)\n", logToDisplay, logFiles[proxyinfo[client].logfilenum].filename);
+            cprintf_internal(ent, PRINT_HIGH, "Start Logfile %d (%s)\n", logToDisplay, logFiles[proxyinfo[client].logfilenum].filename);
             addCmdQueue(client, QCMD_DISPLOGFILE, 0, 0, 0);
         } else {
-            gi.cprintf(ent, PRINT_HIGH, "Log file %d not in use.\n", logToDisplay);
+            cprintf_internal(ent, PRINT_HIGH, "Log file %d not in use.\n", logToDisplay);
         }
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !displaylogfile logfilenum(1-32)\n");
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !displaylogfile logfilenum(1-32)\n");
     }
 }
 
@@ -599,17 +599,17 @@ void displayLogFileCont(edict_t *ent, int client, long logfilereadpos) {
         fseek(logfilePtr, logfilereadpos, SEEK_SET);
 
         if (fgets(logline, 4096, logfilePtr) != NULL) {
-            gi.cprintf(ent, PRINT_HIGH, "%s", logline);
+            cprintf_internal(ent, PRINT_HIGH, "%s", logline);
             logfilereadpos = ftell(logfilePtr);
             addCmdQueue(client, QCMD_DISPLOGFILE, 0, logfilereadpos, 0);
         } else {
-            gi.cprintf(ent, PRINT_HIGH, "End Logfile %d (%s)\n", logNum + 1, logFiles[logNum].filename);
+            cprintf_internal(ent, PRINT_HIGH, "End Logfile %d (%s)\n", logNum + 1, logFiles[logNum].filename);
         }
 
         fprintf(logfilePtr, "%s\n", logline);
         fclose(logfilePtr);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "End Logfile %d (%s)\n", logNum + 1, logFiles[logNum].filename);
+        cprintf_internal(ent, PRINT_HIGH, "End Logfile %d (%s)\n", logNum + 1, logFiles[logNum].filename);
     }
 }
 
@@ -638,16 +638,16 @@ void clearlogfileRun(int startarg, edict_t *ent, int client) {
 
             logfilePtr = fopen(logname, "w+t");
             if (!logfilePtr) {
-                gi.cprintf(ent, PRINT_HIGH, "logfilename \"%s\" couldn't be opened!\n", logFiles[logToDisplay].filename);
+                cprintf_internal(ent, PRINT_HIGH, "logfilename \"%s\" couldn't be opened!\n", logFiles[logToDisplay].filename);
             } else {
                 fclose(logfilePtr);
-                gi.cprintf(ent, PRINT_HIGH, "Log file %d (%s) cleared\n", logToDisplay + 1, logFiles[logToDisplay].filename);
+                cprintf_internal(ent, PRINT_HIGH, "Log file %d (%s) cleared\n", logToDisplay + 1, logFiles[logToDisplay].filename);
             }
         } else {
-            gi.cprintf(ent, PRINT_HIGH, "Log file %d not in use.\n", logToDisplay + 1);
+            cprintf_internal(ent, PRINT_HIGH, "Log file %d not in use.\n", logToDisplay + 1);
         }
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "[sv] !clearlogfile logfilenum(1-32)\n");
+        cprintf_internal(ent, PRINT_HIGH, "[sv] !clearlogfile logfilenum(1-32)\n");
     }
 }
 
@@ -661,19 +661,19 @@ void logfileRun(int startarg, edict_t *ent, int client) {
     int mod;
 
     if (gi.argc() <= startarg) {
-        gi.cprintf(ent, PRINT_HIGH, LOGFILECMD);
+        cprintf_internal(ent, PRINT_HIGH, LOGFILECMD);
         return;
     }
     cmd = gi.argv(startarg);
     if (Q_stricmp(cmd, "VIEW") == 0) {
-        gi.cprintf(ent, PRINT_HIGH, "Start Logfile List\n\nFileNum  Mod  Filename\n");
+        cprintf_internal(ent, PRINT_HIGH, "Start Logfile List\n\nFileNum  Mod  Filename\n");
         if (gi.argc() > startarg + 1) {
             logfilenum = q2a_atoi(gi.argv(startarg + 1));
             if (logfilenum > 0 && logfilenum <= 32 && logFiles[logfilenum - 1].inuse) {
                 logfilenum--;
-                gi.cprintf(ent, PRINT_HIGH, "  %3d    %s  %s\n", logfilenum + 1, logFiles[logfilenum].mod ? "Yes" : " No", logFiles[logfilenum].filename);
+                cprintf_internal(ent, PRINT_HIGH, "  %3d    %s  %s\n", logfilenum + 1, logFiles[logfilenum].mod ? "Yes" : " No", logFiles[logfilenum].filename);
             }
-            gi.cprintf(ent, PRINT_HIGH, "\nEnd Logfile List\n");
+            cprintf_internal(ent, PRINT_HIGH, "\nEnd Logfile List\n");
         } else {
             for (logfilenum = 0; logfilenum < 32; logfilenum++) {
                 if (logFiles[logfilenum].inuse) {
@@ -683,13 +683,13 @@ void logfileRun(int startarg, edict_t *ent, int client) {
             if (logfilenum < 32) {
                 addCmdQueue(client, QCMD_DISPLOGFILELIST, 0, logfilenum, 0);
             } else {
-                gi.cprintf(ent, PRINT_HIGH, "\nEnd Logfile List\n");
+                cprintf_internal(ent, PRINT_HIGH, "\nEnd Logfile List\n");
             }
         }
     } else if (Q_stricmp(cmd, "EDIT") == 0) {
         logfilenum = q2a_atoi(gi.argv(startarg + 1));
         if (logfilenum < 1 || logfilenum > 32) {
-            gi.cprintf(ent, PRINT_HIGH, LOGFILECMD);
+            cprintf_internal(ent, PRINT_HIGH, LOGFILECMD);
             return;
         }
         logfilenum--;
@@ -700,26 +700,26 @@ void logfileRun(int startarg, edict_t *ent, int client) {
             logFiles[logfilenum].mod = mod;
             Q_strlcpy(logFiles[logfilenum].filename, filename, sizeof(logFiles[logfilenum].filename));
             logFiles[logfilenum].inuse = true;
-            gi.cprintf(ent, PRINT_HIGH, "Log file Added!\n");
+            cprintf_internal(ent, PRINT_HIGH, "Log file Added!\n");
         } else {
-            gi.cprintf(ent, PRINT_HIGH, LOGFILECMD);
+            cprintf_internal(ent, PRINT_HIGH, LOGFILECMD);
             return;
         }
     } else if (Q_stricmp(cmd, "DEL") == 0) {
         logfilenum = q2a_atoi(gi.argv(startarg + 1));
         if (logfilenum < 1 || logfilenum > 32) {
-            gi.cprintf(ent, PRINT_HIGH, LOGFILECMD);
+            cprintf_internal(ent, PRINT_HIGH, LOGFILECMD);
             return;
         }
         logfilenum--;
         if (!logFiles[logfilenum].inuse) {
-            gi.cprintf(ent, PRINT_HIGH, "Log file not in use!\n");
+            cprintf_internal(ent, PRINT_HIGH, "Log file not in use!\n");
         } else {
             logFiles[logfilenum].inuse = false;
-            gi.cprintf(ent, PRINT_HIGH, "Log file turned off!\n");
+            cprintf_internal(ent, PRINT_HIGH, "Log file turned off!\n");
         }
     } else {
-        gi.cprintf(ent, PRINT_HIGH, LOGFILECMD);
+        cprintf_internal(ent, PRINT_HIGH, LOGFILECMD);
     }
 }
 
@@ -727,7 +727,7 @@ void logfileRun(int startarg, edict_t *ent, int client) {
  *
  */
 void displayLogFileListCont(edict_t *ent, int client, long logfilenum) {
-    gi.cprintf(ent, PRINT_HIGH, "  %3ld    %s  %s\n", logfilenum + 1, logFiles[logfilenum].mod ? "Yes" : " No", logFiles[logfilenum].filename);
+    cprintf_internal(ent, PRINT_HIGH, "  %3ld    %s  %s\n", logfilenum + 1, logFiles[logfilenum].mod ? "Yes" : " No", logFiles[logfilenum].filename);
     for (logfilenum++; logfilenum < MAXLOGS; logfilenum++) {
         if (logFiles[logfilenum].inuse) {
             break;
@@ -736,7 +736,7 @@ void displayLogFileListCont(edict_t *ent, int client, long logfilenum) {
     if (logfilenum < MAXLOGS) {
         addCmdQueue(client, QCMD_DISPLOGFILELIST, 0, logfilenum, 0);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "\nEnd Logfile List\n");
+        cprintf_internal(ent, PRINT_HIGH, "\nEnd Logfile List\n");
     }
 }
 
@@ -754,22 +754,22 @@ void logeventRun(int startarg, edict_t *ent, int client) {
     char format[4096];
 
     if (gi.argc() <= startarg) {
-        gi.cprintf(ent, PRINT_HIGH, LOGEVENTCMD);
+        cprintf_internal(ent, PRINT_HIGH, LOGEVENTCMD);
         return;
     }
     cmd = gi.argv(startarg);
     if (Q_stricmp(cmd, "VIEW") == 0) {
         if (gi.argc() > startarg + 1) {
             lt = gi.argv(startarg + 1);
-            gi.cprintf(ent, PRINT_HIGH, "Start Logevent List\n\nLogevent             Log  LogFiles      Format\n");
+            cprintf_internal(ent, PRINT_HIGH, "Start Logevent List\n\nLogevent             Log  LogFiles      Format\n");
             for (i = 0; i < LOGTYPES_MAX; i++) {
                 if (startContains(logtypes[i].logtype, lt)) {
                     displayLogEventListCont(ent, client, i, true);
                 }
             }
-            gi.cprintf(ent, PRINT_HIGH, "\nEnd Logevent List\n");
+            cprintf_internal(ent, PRINT_HIGH, "\nEnd Logevent List\n");
         } else {
-            gi.cprintf(ent, PRINT_HIGH, "Start Logevent List\n\nLogevent             Log  LogFiles      Format\n");
+            cprintf_internal(ent, PRINT_HIGH, "Start Logevent List\n\nLogevent             Log  LogFiles      Format\n");
             addCmdQueue(client, QCMD_DISPLOGEVENTLIST, 0, 0, 0);
         }
     } else if (Q_stricmp(cmd, "EDIT") == 0) {
@@ -781,7 +781,7 @@ void logeventRun(int startarg, edict_t *ent, int client) {
                 }
             }
             if (i >= LOGTYPES_MAX) {
-                gi.cprintf(ent, PRINT_HIGH, LOGEVENTCMD);
+                cprintf_internal(ent, PRINT_HIGH, LOGEVENTCMD);
                 return;
             }
             log = logtypes[i].log;
@@ -792,7 +792,7 @@ void logeventRun(int startarg, edict_t *ent, int client) {
                 if (Q_stricmp(cmd, "LOG") == 0) {
                     argi++;
                     if (gi.argc() <= argi) {
-                        gi.cprintf(ent, PRINT_HIGH, LOGEVENTCMD);
+                        cprintf_internal(ent, PRINT_HIGH, LOGEVENTCMD);
                         return;
                     }
                     cmd = gi.argv(argi);
@@ -804,7 +804,7 @@ void logeventRun(int startarg, edict_t *ent, int client) {
                 } else if (Q_stricmp(cmd, "LOGFILES") == 0) {
                     argi++;
                     if (gi.argc() <= argi) {
-                        gi.cprintf(ent, PRINT_HIGH, LOGEVENTCMD);
+                        cprintf_internal(ent, PRINT_HIGH, LOGEVENTCMD);
                         return;
                     }
                     cmd = gi.argv(argi);
@@ -831,28 +831,28 @@ void logeventRun(int startarg, edict_t *ent, int client) {
                                 SKIPBLANK(cmd);
                                 logfiles |= (0x1UL << lognum);
                             } else {
-                                gi.cprintf(ent, PRINT_HIGH, LOGEVENTCMD);
+                                cprintf_internal(ent, PRINT_HIGH, LOGEVENTCMD);
                                 return;
                             }
                         }
                     } else {
-                        gi.cprintf(ent, PRINT_HIGH, LOGEVENTCMD);
+                        cprintf_internal(ent, PRINT_HIGH, LOGEVENTCMD);
                         return;
                     }
                 } else if (Q_stricmp(cmd, "FORMAT") == 0) {
                     argi++;
                     if (gi.argc() <= argi) {
-                        gi.cprintf(ent, PRINT_HIGH, LOGEVENTCMD);
+                        cprintf_internal(ent, PRINT_HIGH, LOGEVENTCMD);
                         return;
                     }
                     cmd = gi.argv(argi);
                     processString(format, cmd, sizeof (format) - 1, 0);
                     if (isBlank(format)) {
-                        gi.cprintf(ent, PRINT_HIGH, LOGEVENTCMD);
+                        cprintf_internal(ent, PRINT_HIGH, LOGEVENTCMD);
                         return;
                     }
                 } else {
-                    gi.cprintf(ent, PRINT_HIGH, LOGEVENTCMD);
+                    cprintf_internal(ent, PRINT_HIGH, LOGEVENTCMD);
                     return;
                 }
             }
@@ -861,10 +861,10 @@ void logeventRun(int startarg, edict_t *ent, int client) {
             Q_snprintf(logtypes[i].format, sizeof(logtypes[i].format), "%s", format);
             displayLogEventListCont(ent, client, i, true);
         } else {
-            gi.cprintf(ent, PRINT_HIGH, LOGEVENTCMD);
+            cprintf_internal(ent, PRINT_HIGH, LOGEVENTCMD);
         }
     } else {
-        gi.cprintf(ent, PRINT_HIGH, LOGEVENTCMD);
+        cprintf_internal(ent, PRINT_HIGH, LOGEVENTCMD);
     }
 }
 
@@ -888,7 +888,7 @@ void displayLogEventListCont(edict_t *ent, int client, long logevent, bool oneti
             q2a_strcat(buffer, " ");
         }
     }
-    gi.cprintf(ent, PRINT_HIGH, "%-20s %s %s \"%s\"\n", logtypes[logevent].logtype, logtypes[logevent].log ? "Yes" : " No", buffer, logtypes[logevent].format);
+    cprintf_internal(ent, PRINT_HIGH, "%-20s %s %s \"%s\"\n", logtypes[logevent].logtype, logtypes[logevent].log ? "Yes" : " No", buffer, logtypes[logevent].format);
     if (onetimeonly) {
         return;
     }
@@ -896,7 +896,7 @@ void displayLogEventListCont(edict_t *ent, int client, long logevent, bool oneti
     if (logevent < LOGTYPES_MAX) {
         addCmdQueue(client, QCMD_DISPLOGEVENTLIST, 0, logevent, 0);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "\nEnd Logevent List\n");
+        cprintf_internal(ent, PRINT_HIGH, "\nEnd Logevent List\n");
     }
 }
 
@@ -905,7 +905,7 @@ void displayLogEventListCont(edict_t *ent, int client, long logevent, bool oneti
  */
 void flushLogsRun(int startarg, edict_t *ent, int client) {
     flushLogs();
-    gi.cprintf(ent, PRINT_HIGH, "All buffered log data has been flushed.\n");
+    cprintf_internal(ent, PRINT_HIGH, "All buffered log data has been flushed.\n");
 }
 
 /**

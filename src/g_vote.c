@@ -202,7 +202,7 @@ void readVoteLists(void) {
  */
 void reloadVoteFileRun(int startarg, edict_t *ent, int client) {
     readVoteLists();
-    gi.cprintf(ent, PRINT_HIGH, "Disbled entities reloaded.\n");
+    cprintf_internal(ent, PRINT_HIGH, "Disbled entities reloaded.\n");
 }
 
 /**
@@ -289,7 +289,7 @@ bool checkVoteCommand(char *cp) {
  */
 void listvotesRun(int startarg, edict_t *ent, int client) {
     addCmdQueue(client, QCMD_DISPVOTE, 0, 0, 0);
-    gi.cprintf(ent, PRINT_HIGH, "Start Vote Command List:\n");
+    cprintf_internal(ent, PRINT_HIGH, "Start Vote Command List:\n");
 }
 
 /**
@@ -315,19 +315,19 @@ void displayNextVote(edict_t *ent, int client, long votecmd) {
     if (votecmd < maxvote_cmds) {
         switch (votecmds[votecmd].type) {
             case VOTE_SW:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld SW:\"%s\"\n", votecmd + 1, votecmds[votecmd].votecmd);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld SW:\"%s\"\n", votecmd + 1, votecmds[votecmd].votecmd);
                 break;
             case VOTE_EX:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld EX:\"%s\"\n", votecmd + 1, votecmds[votecmd].votecmd);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld EX:\"%s\"\n", votecmd + 1, votecmds[votecmd].votecmd);
                 break;
             case VOTE_RE:
-                gi.cprintf(ent, PRINT_HIGH, "%4ld RE:\"%s\"\n", votecmd + 1, votecmds[votecmd].votecmd);
+                cprintf_internal(ent, PRINT_HIGH, "%4ld RE:\"%s\"\n", votecmd + 1, votecmds[votecmd].votecmd);
                 break;
         }
         votecmd++;
         addCmdQueue(client, QCMD_DISPVOTE, 0, votecmd, 0);
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "End Vote Command List\n");
+        cprintf_internal(ent, PRINT_HIGH, "End Vote Command List\n");
     }
 }
 
@@ -358,12 +358,12 @@ void votecmdRun(int startarg, edict_t *ent, int client) {
     int len;
 
     if (maxvote_cmds >= VOTE_MAXCMDS) {
-        gi.cprintf(ent, PRINT_HIGH, "Sorry, maximum number of vote commands has been reached.\n");
+        cprintf_internal(ent, PRINT_HIGH, "Sorry, maximum number of vote commands has been reached.\n");
         return;
     }
 
     if (gi.argc() <= startarg + 1) {
-        gi.cprintf(ent, PRINT_HIGH, VOTECMD);
+        cprintf_internal(ent, PRINT_HIGH, VOTECMD);
         return;
     }
 
@@ -376,13 +376,13 @@ void votecmdRun(int startarg, edict_t *ent, int client) {
     } else if (Q_stricmp(cmd, "RE") == 0) {
         votecmds[maxvote_cmds].type = VOTE_RE;
     } else {
-        gi.cprintf(ent, PRINT_HIGH, VOTECMD);
+        cprintf_internal(ent, PRINT_HIGH, VOTECMD);
         return;
     }
 
     cmd = gi.argv(startarg + 1);
     if (isBlank(cmd)) {
-        gi.cprintf(ent, PRINT_HIGH, VOTECMD);
+        cprintf_internal(ent, PRINT_HIGH, VOTECMD);
         return;
     }
 
@@ -397,7 +397,7 @@ void votecmdRun(int startarg, edict_t *ent, int client) {
             G_Free(votecmds[maxvote_cmds].votecmd);
 
             // malformed re...
-            gi.cprintf(ent, PRINT_HIGH, "Regular expression couldn't compile!\n");
+            cprintf_internal(ent, PRINT_HIGH, "Regular expression couldn't compile!\n");
             return;
         }
     } else {
@@ -406,13 +406,13 @@ void votecmdRun(int startarg, edict_t *ent, int client) {
 
     switch (votecmds[maxvote_cmds].type) {
         case VOTE_SW:
-            gi.cprintf(ent, PRINT_HIGH, "%4d SW:\"%s\" added\n", maxvote_cmds + 1, votecmds[maxvote_cmds].votecmd);
+            cprintf_internal(ent, PRINT_HIGH, "%4d SW:\"%s\" added\n", maxvote_cmds + 1, votecmds[maxvote_cmds].votecmd);
             break;
         case VOTE_EX:
-            gi.cprintf(ent, PRINT_HIGH, "%4d EX:\"%s\" added\n", maxvote_cmds + 1, votecmds[maxvote_cmds].votecmd);
+            cprintf_internal(ent, PRINT_HIGH, "%4d EX:\"%s\" added\n", maxvote_cmds + 1, votecmds[maxvote_cmds].votecmd);
             break;
         case VOTE_RE:
-            gi.cprintf(ent, PRINT_HIGH, "%4d RE:\"%s\" added\n", maxvote_cmds + 1, votecmds[maxvote_cmds].votecmd);
+            cprintf_internal(ent, PRINT_HIGH, "%4d RE:\"%s\" added\n", maxvote_cmds + 1, votecmds[maxvote_cmds].votecmd);
             break;
     }
     maxvote_cmds++;
@@ -442,12 +442,12 @@ void voteDelRun(int startarg, edict_t *ent, int client) {
     int vote;
 
     if (gi.argc() <= startarg) {
-        gi.cprintf(ent, PRINT_HIGH, VOTEDELCMD);
+        cprintf_internal(ent, PRINT_HIGH, VOTEDELCMD);
         return;
     }
     vote = q2a_atoi(gi.argv(startarg));
     if (vote < 1 || vote > maxvote_cmds) {
-        gi.cprintf(ent, PRINT_HIGH, VOTEDELCMD);
+        cprintf_internal(ent, PRINT_HIGH, VOTEDELCMD);
         return;
     }
     vote--;
@@ -456,7 +456,7 @@ void voteDelRun(int startarg, edict_t *ent, int client) {
         q2a_memmove((votecmds + vote), (votecmds + vote + 1), sizeof (votecmd_t) * (maxvote_cmds - vote));
     }
     maxvote_cmds--;
-    gi.cprintf(ent, PRINT_HIGH, "Vote command deleted\n");
+    cprintf_internal(ent, PRINT_HIGH, "Vote command deleted\n");
 }
 
 /**
@@ -599,30 +599,30 @@ void runVote(edict_t *ent, int client) {
     }
     votecmd = gi.args();
     if (q2a_strchr(votecmd, ';')) {
-        gi.cprintf(ent, PRINT_HIGH, "Invalid vote command!\n");
+        cprintf_internal(ent, PRINT_HIGH, "Invalid vote command!\n");
         return;
     }
     SKIPBLANK(votecmd);
     if (startContains(votecmd, "YES")) {
         if (voteinprogress) {
             proxyinfo[client].clientcommand |= (CCMD_VOTEYES | CCMD_VOTED);
-            gi.cprintf(ent, PRINT_HIGH, "You have voted: YES\n");
+            cprintf_internal(ent, PRINT_HIGH, "You have voted: YES\n");
         } else {
-            gi.cprintf(ent, PRINT_HIGH, "There is no vote in progress!\n");
+            cprintf_internal(ent, PRINT_HIGH, "There is no vote in progress!\n");
         }
         return;
     } else if (startContains(votecmd, "NO")) {
         if (voteinprogress) {
             proxyinfo[client].clientcommand |= CCMD_VOTED;
             proxyinfo[client].clientcommand &= ~CCMD_VOTEYES;
-            gi.cprintf(ent, PRINT_HIGH, "You have voted: NO\n");
+            cprintf_internal(ent, PRINT_HIGH, "You have voted: NO\n");
         } else {
-            gi.cprintf(ent, PRINT_HIGH, "There is no vote in progress!\n");
+            cprintf_internal(ent, PRINT_HIGH, "There is no vote in progress!\n");
         }
         return;
     }
     if (voteinprogress) {
-        gi.cprintf(ent, PRINT_HIGH, "There is already a vote in progress!\n");
+        cprintf_internal(ent, PRINT_HIGH, "There is already a vote in progress!\n");
         return;
     }
     if (checkVoteCommand(votecmd)) {
@@ -637,7 +637,7 @@ void runVote(edict_t *ent, int client) {
                 }
             }
             if (voteminclients > maxclientsingame) {
-                gi.cprintf(ent, PRINT_HIGH, "Not enough people to vote.\n");
+                cprintf_internal(ent, PRINT_HIGH, "Not enough people to vote.\n");
                 return;
             }
         }
@@ -645,12 +645,12 @@ void runVote(edict_t *ent, int client) {
         // check if allowed to vote at this time...
         if (clientMaxVotes) {
             if (ltime <= 45) {
-                gi.cprintf(ent, PRINT_HIGH, "Recent map change - too soon to vote (please wait).\n");
+                cprintf_internal(ent, PRINT_HIGH, "Recent map change - too soon to vote (please wait).\n");
                 return;
             }
             if (proxyinfo[client].votescast == -1) {
                 // not allowed to vote again..
-                gi.cprintf(ent, PRINT_HIGH, "You can't propose any more votes until the next level.\n");
+                cprintf_internal(ent, PRINT_HIGH, "You can't propose any more votes until the next level.\n");
                 return;
             }
             // started counting votes?
@@ -659,7 +659,7 @@ void runVote(edict_t *ent, int client) {
                 if (proxyinfo[client].votescast >= clientMaxVotes) {
                     int secleft = (int) (proxyinfo[client].votetimeout - ltime) + 1;
 
-                    gi.cprintf(ent, PRINT_HIGH, "You can't propose any more votes for %d seconds.\n", secleft);
+                    cprintf_internal(ent, PRINT_HIGH, "You can't propose any more votes for %d seconds.\n", secleft);
                     return;
                 } else {
                     proxyinfo[client].votescast++;
@@ -683,7 +683,7 @@ void runVote(edict_t *ent, int client) {
         Q_snprintf(votecaller, sizeof(votecaller), "%s\n", NAME(client));
         displayVote();
     } else {
-        gi.cprintf(ent, PRINT_HIGH, "Invalid vote command specified.\n");
+        cprintf_internal(ent, PRINT_HIGH, "Invalid vote command specified.\n");
     }
 }
 
