@@ -335,6 +335,7 @@ void        cloudInit(void);
 void        cloudShutdown(void);
 void        cloudFrame(void);
 void        cloudPlayerConnect(edict_t *ent);
+uint16_t    cloudPlayerPing(uint8_t cl);
 void        cloudPlayerDisconnect(edict_t *ent);
 uint8_t     cloudReadByte(void);
 uint16_t    cloudReadShort(void);

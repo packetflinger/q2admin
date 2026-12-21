@@ -1673,8 +1673,8 @@ void cloudPeerDisconnected(void) {
 /**
  * Queues a CMD_PLAYERLIST message describing every connected player, so
  * the backend has a full picture of the server. It holds the number of
- * players, then for each one their slot number, raw userinfo string and
- * client version string.
+ * players, then for each one their slot number, ping (see cloudPlayerPing()),
+ * raw userinfo string and client version string.
  *
  * Takes no parameters and returns nothing. Does nothing unless the
  * connection is trusted.
@@ -1701,6 +1701,7 @@ void cloudPlayerList(void) {
     for (i=0; i<cloud.maxclients; i++) {
         if (proxyinfo[i].inuse) {
             cloudWriteByte(i);
+            cloudWriteShort(cloudPlayerPing(i));
             cloudWriteString("%s", proxyinfo[i].userinfo.raw);
             cloudWriteString("%s", proxyinfo[i].client_version);
         }
@@ -2131,8 +2132,32 @@ void cloudReadData(void *out, size_t len) {
 
 
 /**
+ * Gets a player's current ping in milliseconds, as the engine works it out
+ * from their recent traffic, for the player messages to the backend.
+ *
+ * cl: slot number of the player.
+ *
+ * Returns the ping, limited to 0-65535 so it fits the 2 bytes it's sent in,
+ * or 0 if the slot has no player.
+ *
+ * Called from cloudPlayerList(), cloudPlayerConnect() and cloudPlayerUpdate().
+ */
+uint16_t cloudPlayerPing(uint8_t cl) {
+    edict_t *ent = proxyinfo[cl].ent;
+
+    if (!ent || !ent->client || ent->client->ping < 0) {
+        return 0;
+    }
+    if (ent->client->ping > 0xffff) {
+        return 0xffff;
+    }
+    return ent->client->ping;
+}
+
+/**
  * Tells the backend a player has joined (CMD_CONNECT), with their slot
- * number, raw userinfo and client version string. The backend makes
+ * number, ping (see cloudPlayerPing()), raw userinfo and client version
+ * string. The backend makes
  * decisions from things like the client version, so this is sent only
  * once that's known.
  *
@@ -2153,6 +2178,7 @@ void cloudPlayerConnect(edict_t *ent) {
     }
     cloudWriteByte(CMD_CONNECT);
     cloudWriteByte(cl);
+    cloudWriteShort(cloudPlayerPing(cl));
     cloudWriteString("%s", proxyinfo[cl].userinfo.raw);
     cloudWriteString("%s", proxyinfo[cl].client_version);
 }
@@ -2231,8 +2257,8 @@ void cloudTeleport(uint8_t client_id, char *location) {
 
 /**
  * Tells the backend a player's userinfo has changed (CMD_PLAYERUPDATE),
- * for example their name, skin or rate, sending their slot number, raw
- * userinfo and client version string.
+ * for example their name, skin or rate, sending their slot number, ping (see
+ * cloudPlayerPing()), raw userinfo and client version string.
  *
  * cl: slot number of the player.
  * ui: their new userinfo. Not used; proxyinfo[cl].userinfo.raw, which the
@@ -2248,6 +2274,7 @@ void cloudPlayerUpdate(uint8_t cl, const char *ui) {
     }
     cloudWriteByte(CMD_PLAYERUPDATE);
     cloudWriteByte(cl);
+    cloudWriteShort(cloudPlayerPing(cl));
     cloudWriteString("%s", proxyinfo[cl].userinfo.raw);
     cloudWriteString("%s", proxyinfo[cl].client_version);
 }
